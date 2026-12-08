@@ -77,6 +77,7 @@ button{cursor:pointer}
 .floors button,.zoom button,.r3bar button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 11px;font-weight:600;font-size:13.5px;min-height:38px;white-space:nowrap}
 .floors button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .floors .add{border-style:dashed}
+.floors select{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 10px;font-weight:600;font-size:14px;min-height:38px;max-width:190px}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px}
 .zoom button{min-width:38px}
 .r3bar{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -188,9 +189,9 @@ button{cursor:pointer}
 .small{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.n{text-align:start}}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.4);display:grid;place-items:center;z-index:20;padding:20px}
-.modal div{background:var(--bg);border-radius:12px;padding:20px;max-width:400px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+.modal>div{background:var(--bg);border-radius:12px;padding:20px;max-width:400px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
 .modal p{margin:0 0 16px;font-size:15.5px}
-#mextra .fld{grid-template-columns:1fr 140px}#mextra .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--panel)}#mextra input{border:0;background:transparent;width:100%;padding:9px;font-size:16px;text-align:right}#mextra i{font-style:normal;color:var(--mute);padding-right:8px}#mextra .fld{display:grid;align-items:center;gap:8px;margin:8px 0}
+#mextra .fld{grid-template-columns:1fr 140px}#mextra .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--panel)}#mextra input[type=number]{border:0;background:transparent;width:100%;padding:9px;font-size:16px;text-align:right}#mextra i{font-style:normal;color:var(--mute);padding-right:8px}#mextra .fld{display:grid;align-items:center;gap:8px;margin:8px 0}#mextra .chk{align-items:flex-start;margin:10px 0;font-size:15px}#mextra .chk input{margin-top:2px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -395,7 +396,7 @@ const fileName=ext=>(P.name||'rumah').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().r
 
 /* ---------- ui helpers ---------- */
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
-function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>v[i.name]=parseFloat(String(i.value).replace(',','.')))}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.name]=i.value}else v[i.name]=parseFloat(String(i.value).replace(',','.'))})}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
 
 /* ---------- kanvas 2D ---------- */
 const c2=$('#c2'),ctx=c2.getContext('2d'),stage=$('#stage');
@@ -684,11 +685,12 @@ $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(
 $('#pname').addEventListener('input',e=>{P.name=e.target.value});$('#pname').addEventListener('change',()=>commit());
 
 /* ---------- lantai ---------- */
-function renderFloors(){$('#floors').innerHTML=P.floors.map((f,i)=>`<button data-fl="${i}" class="${i===P.cur?'on':''}">${esc(f.name)}</button>`).join('')+(S.view==='2d'?`<button class="add" data-fl="add">+ Lantai</button><button class="add" data-fl="mez">+ Mezanin</button>`:'')}
-$('#floors').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;const v=b.dataset.fl;
-  if(v==='add'){P.floors.push(newFloor('Lantai '+(P.floors.filter(f=>f.elev==null).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toast('Lantai baru dibuat. Denah lantai di bawahnya tampil samar sebagai panduan.')}
-  else if(v==='mez'){const base=P.floors[P.cur];const m=newFloor('Mezanin',2.6);if(base.h<5){base.h=5.5;toast('Tinggi dinding '+base.name+' dinaikkan jadi 5,5 m supaya muat mezanin.')}else toast('Mezanin dibuat. Gambar lantainya dengan alat Ruangan, tandai area void, lalu pasang railing.');const ev=elevs();m.elev=+(ev[P.cur]+base.h/2+.15).toFixed(2);m.h=+(base.h-(m.elev-ev[P.cur])).toFixed(2);P.floors.splice(P.cur+1,0,m);P.cur=P.cur+1;S.sel=null;S.autoWalls=false;commit()}
-  else{P.cur=+v;S.sel=null;S.chain=null;S.poly=null;refresh()}
+function renderFloors(){$('#floors').innerHTML=`<select id="floorSel" aria-label="Pilih lantai">${P.floors.map((f,i)=>`<option value="${i}" ${i===P.cur?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`+(S.view==='2d'?`<button class="add" data-fl="new">+ Lantai</button>`:'')}
+$('#floors').addEventListener('change',e=>{if(e.target.id==='floorSel'){P.cur=+e.target.value;S.sel=null;S.chain=null;S.poly=null;refresh()}});
+$('#floors').addEventListener('click',async e=>{const b=e.target.closest('[data-fl]');if(!b)return;
+  const r=await ask('Mau menambah apa?','Tambah',`<label class="chk"><input type="radio" name="jenis" value="lantai" checked>Lantai baru di atas (rumah bertingkat)</label><label class="chk"><input type="radio" name="jenis" value="mez">Mezanin (lantai setengah di dalam ${esc(F().name)})</label>`);if(!r)return;
+  if(r.jenis!=='mez'){P.floors.push(newFloor('Lantai '+(P.floors.filter(f=>f.elev==null).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toast('Lantai baru dibuat. Denah lantai di bawahnya tampil samar sebagai panduan.')}
+  else{const base=P.floors[P.cur];const m=newFloor('Mezanin',2.6);if(base.h<5){base.h=5.5;toast('Tinggi dinding '+base.name+' dinaikkan jadi 5,5 m supaya muat mezanin.')}else toast('Mezanin dibuat. Gambar lantainya dengan alat Ruangan, tandai area void, lalu pasang railing.');const ev=elevs();m.elev=+(ev[P.cur]+base.h/2+.15).toFixed(2);m.h=+(base.h-(m.elev-ev[P.cur])).toFixed(2);P.floors.splice(P.cur+1,0,m);P.cur=P.cur+1;S.sel=null;S.autoWalls=false;commit()}
 });
 
 /* ---------- panel ---------- */
