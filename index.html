@@ -218,11 +218,24 @@ button{cursor:pointer}
 #mextra .fld{grid-template-columns:1fr 140px}#mextra .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--panel)}#mextra input[type=number]{border:0;background:transparent;width:100%;padding:9px;font-size:16px;text-align:right}#mextra i{font-style:normal;color:var(--mute);padding-right:8px}#mextra .fld{display:grid;align-items:center;gap:8px;margin:8px 0}#mextra .chk{align-items:flex-start;margin:10px 0;font-size:15px}#mextra .chk input{margin-top:2px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.toast{width:max-content;max-width:min(92vw,560px)}.toast.act{display:flex;gap:12px;align-items:center}.toast.on.act{pointer-events:auto}
+.toast button{border:0;background:var(--acc);color:#111;border-radius:6px;padding:7px 12px;font-weight:700;font-size:14px;flex:none;min-height:36px}
+.frow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px}
+.frow.cur{box-shadow:0 0 0 3px var(--acc)}
+.frow .btns{grid-column:2;margin-top:6px}
+.frow.ground{background:var(--panel);border-style:dashed}
+.fic{width:52px;height:52px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px}
+.fic.mz{background:var(--acc);color:#111}.fic.g{background:#3f8a4a;color:#fff}
+.fin b{display:block;font-size:17px}.fin span{display:block;color:var(--mute);font-size:13.5px}.fin .badge{display:inline-block;color:#111}
+@media(max-width:600px){.frow .btns{grid-column:1/-1}}
 </style>
 <div class="lib" id="lib" hidden role="dialog" aria-label="Desain saya"><div class="libin"><div class="libhead"><div><h2>Desain saya</h2><p id="libcount"></p></div><button class="btn" data-l="close">Tutup</button></div>
 <p class="libnote">Setiap desain tersimpan otomatis saat kamu mengubahnya. Ketuk gambar denah untuk membukanya.</p><p class="libnote" id="libsync"></p>
 <div class="libacts"><button class="pri" data-l="new">+ Desain baru</button><button data-l="t36">Dari contoh tipe 36</button><button data-l="kios">Dari contoh rumah kios</button><label>Buka file proyek (.json)<input type="file" accept=".json,application/json" id="libopen" hidden></label></div>
 <div class="libgrid" id="libgrid"></div></div></div>
+<div class="lib" id="flm" hidden role="dialog" aria-label="Atur lantai"><div class="libin"><div class="libhead"><div><h2>Atur lantai</h2><p>Urutan dari atas ke bawah seperti bangunan aslinya. Pilih lantai yang ingin didesain, atau tambah lantai dan mezanin.</p></div><button class="btn" data-m="close">← Kembali</button></div>
+<div class="libacts"><button class="pri" data-m="addtop">+ Tambah lantai di atas</button></div>
+<div id="flmlist"></div><p class="libnote">Salah tambah atau hapus? Ketuk <b>Batalkan</b> pada pesan yang muncul di bawah layar, atau tombol ↶ di pojok kanan atas.</p></div></div>
 <div class="modal" id="modal" hidden><div role="dialog" aria-modal="true"><p id="mtext"></p><div id="mextra"></div><div class="btns"><button id="mno">Batal</button><button id="myes" class="pri">Ya</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <span id="probe" hidden></span>
@@ -243,15 +256,15 @@ const D2R=Math.PI/180;
 const today=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 
 /* ---------- katalog ---------- */
-const FLOORS={keramik:{n:'Keramik putih',c:'#ece8df'},granit:{n:'Granit abu',c:'#bdbdb7'},marmer:{n:'Marmer',c:'#e9e5df'},motif:{n:'Keramik motif',c:'#d6c6a3'},parket:{n:'Parket / vinyl kayu',c:'#c49d6c'},kayugelap:{n:'Kayu gelap',c:'#7d5a3c'},teraso:{n:'Teraso',c:'#d9d1c3'},semen:{n:'Semen ekspos',c:'#a9a9a3'},beton:{n:'Beton / dak',c:'#8f8f8a'},batualam:{n:'Batu alam',c:'#9a8f7e'},karpetl:{n:'Karpet',c:'#8c6f6a'},kmandi:{n:'Keramik kamar mandi',c:'#a9c3cc'},paving:{n:'Paving / carport',c:'#9e958a'},rumput:{n:'Rumput / taman',c:'#8db06a'},void:{n:'Void (tanpa lantai)',c:'#ffffff'}};
+const FLOORS={keramik:{n:'Keramik putih',c:'#ece8df'},granit:{n:'Granit abu',c:'#bdbdb7'},marmer:{n:'Marmer',c:'#e9e5df'},motif:{n:'Keramik motif',c:'#d6c6a3'},parket:{n:'Parket / vinyl kayu',c:'#c49d6c'},kayugelap:{n:'Kayu gelap',c:'#7d5a3c'},teraso:{n:'Teraso',c:'#d9d1c3'},semen:{n:'Semen ekspos',c:'#a9a9a3'},beton:{n:'Beton / dak',c:'#8f8f8a'},batualam:{n:'Batu alam',c:'#9a8f7e'},karpetl:{n:'Karpet',c:'#8c6f6a'},kmandi:{n:'Keramik kamar mandi',c:'#a9c3cc'},paving:{n:'Paving / carport',c:'#9e958a'},rumput:{n:'Rumput / taman',c:'#8db06a'},rumputsintetis:{n:'Rumput sintetis',c:'#5fa848'},koral:{n:'Batu koral / kerikil',c:'#b9b2a6'},void:{n:'Void (tanpa lantai)',c:'#ffffff'}};
 const WALLC=[['Putih','#f3f1ec'],['Krem','#eadcc0'],['Abu muda','#cfcfca'],['Sage','#b9c7ae'],['Biru muda','#bccfda'],['Kuning lembut','#f1e3a4'],['Terakota','#c98b6b'],['Bata ekspos','#a85c42'],['Abu tua','#6d6d69'],['Hitam','#3b3b39']];
 const ITEMC=['#f4f4f2','#e8e4dc','#c9b79c','#c49d6c','#a88b65','#8a6a4a','#6b7b8c','#3a3a3a','#b85c4a','#4f7d4a','#2f6b5a','#cfd8dc','#ffe600','#2f5f8f'];
 const OPC=[['Kayu','#7a5a3c'],['Kayu muda','#b08a5a'],['Putih','#f2f2f0'],['Hitam','#2b2b2b'],['Aluminium','#b9bcbf']];
 const ROOFC=[['Terakota','#a8492f'],['Genteng hitam','#3a3a3a'],['Abu','#7d7d78'],['Hijau','#4b6b4f'],['Biru','#3f5f80'],['Coklat','#6b4a33']];
 const RT={pelana:{n:'Pelana'},perisai:{n:'Perisai / limasan'},miring:{n:'Miring satu sisi'},datar:{n:'Dak beton datar'},none:{n:'Tanpa atap'}};
-const OT={pintu:{n:'Pintu',w:.9,h:2.1,sill:0,g:'d'},ganda:{n:'Pintu ganda',w:1.4,h:2.1,sill:0,g:'d'},geser:{n:'Pintu geser kaca',w:1.6,h:2.1,sill:0,g:'d'},rolling:{n:'Rolling door / folding gate',w:3,h:3,sill:0,g:'d'},bukaan:{n:'Bukaan tanpa pintu',w:1.2,h:2.2,sill:0,g:'d'},jendela:{n:'Jendela',w:1.2,h:1.2,sill:.9,g:'w'},kacamati:{n:'Kaca mati / jendela besar',w:2,h:2,sill:.3,g:'w'},ventilasi:{n:'Ventilasi / jendela kecil',w:.6,h:.5,sill:1.7,g:'w'}};
+const OT={pintu:{n:'Pintu',w:.9,h:2.1,sill:0,g:'d'},wc:{n:'Pintu kamar mandi / WC',w:.7,h:2,sill:0,g:'d'},ganda:{n:'Pintu ganda',w:1.4,h:2.1,sill:0,g:'d'},geser:{n:'Pintu geser kaca',w:1.6,h:2.1,sill:0,g:'d'},rolling:{n:'Rolling door / folding gate',w:3,h:3,sill:0,g:'d'},bukaan:{n:'Bukaan tanpa pintu',w:1.2,h:2.2,sill:0,g:'d'},jendela:{n:'Jendela',w:1.2,h:1.2,sill:.9,g:'w'},kacamati:{n:'Kaca mati / jendela besar',w:2,h:2,sill:.3,g:'w'},ventilasi:{n:'Ventilasi / jendela kecil',w:.6,h:.5,sill:1.7,g:'w'}};
 const WK={dinding:{n:'Dinding bata / hebel',t:.15},kaca:{n:'Dinding kaca (etalase)',t:.1},railing:{n:'Railing / pagar pembatas',t:.06}};
-const G={k:'Kustom',tm:'Ruang tamu & keluarga',kt:'Kamar tidur',dp:'Dapur',mk:'Ruang makan',km:'Kamar mandi',el:'Elektronik',ls:'Lampu, listrik & air',ki:'Kios & toko',ko:'Kantor & belajar',an:'Anak & hobi',ib:'Ibadah',de:'Dekorasi',ta:'Taman & luar',ke:'Kendaraan & garasi',st:'Struktur & tangga'};
+const G={k:'Kustom',tm:'Ruang tamu & keluarga',kt:'Kamar tidur',dp:'Dapur',mk:'Ruang makan',km:'Kamar mandi',rs:'Restoran, cafe & rumah makan',el:'Elektronik',ls:'Lampu, listrik & air',ki:'Kios & toko',ko:'Kantor & belajar',an:'Anak & hobi',ib:'Ibadah',de:'Dekorasi',ta:'Taman',lu:'Pagar & luar rumah',ke:'Kendaraan & garasi',st:'Tangga & struktur'};
 const CAT=[
 ['kustom','Benda kustom kotak','k',1,1,1,'#a88b65','box'],['kustombulat','Benda kustom bulat','k',1,1,1,'#a88b65','cyl'],
 ['sofa3','Sofa 3 dudukan','tm',2.1,.9,.8,'#6b7b8c','sofa'],['sofa2','Sofa 2 dudukan','tm',1.6,.9,.8,'#6b7b8c','sofa'],['sofa1','Kursi sofa','tm',.9,.85,.8,'#6b7b8c','sofa'],['sofal','Sofa L','tm',2.4,1.6,.8,'#6b7b8c','sofal'],['sofabed','Sofa bed','tm',2,.95,.8,'#8c7b6b','sofa'],['mejatamu','Meja tamu','tm',1.1,.6,.45,'#a88b65','table'],['mejasudut','Meja sudut','tm',.5,.5,.55,'#a88b65','table'],['lesehan','Meja lesehan','tm',1.2,.8,.35,'#a88b65','table'],['bufet','Bufet / lemari pajangan','tm',1.6,.45,.9,'#8a6a4a','box'],['rakbuku','Rak buku','tm',1.2,.35,1.9,'#8a6a4a','shelf'],['karpet','Karpet','tm',2,1.5,.02,'#b85c4a','flat'],['karpetbulat','Karpet bulat','tm',1.6,1.6,.02,'#a0673f','flatround'],['beanbag','Bean bag','tm',.8,.8,.6,'#c98b6b','beanbag'],['piano','Piano','tm',1.5,.6,1.2,'#2b2b2b','box'],['akuarium','Akuarium + meja','tm',1.2,.45,1.35,'#9fc2d4','glass'],
@@ -266,12 +279,15 @@ const CAT=[
 ['rakmainan','Rak mainan','an',.9,.35,.9,'#f1e3a4','shelf'],['perosotan','Perosotan anak','an',.6,2,1.2,'#e0703a','ramp'],['ayunan','Ayunan','an',2,1.2,2,'#3f5f80','swing'],['treadmill','Treadmill','an',1.8,.8,1.3,'#2b2b2b','box'],['sepedastatis','Sepeda statis','an',.6,1.1,1.2,'#2b2b2b','box'],['biliar','Meja biliar','an',2.5,1.4,.8,'#2f6b4a','table'],['pingpong','Meja pingpong','an',2.74,1.525,.76,'#2f5f8f','table'],
 ['sholat','Sajadah / area sholat','ib',.7,1.2,.01,'#2f6b5a','prayer'],['karpetmusholla','Karpet musholla','ib',2,1.5,.02,'#2f6b5a','flat'],['rakquran',"Rak Al-Qur'an & kitab",'ib',.6,.3,.8,'#8a6a4a','shelf'],['lemarimukena','Lemari mukena & sarung','ib',.8,.45,1.2,'#8a6a4a','wardrobe'],['mejadoa','Meja doa / altar','ib',.9,.45,.8,'#8a6a4a','table'],
 ['lukisan','Lukisan / hiasan dinding','de',1,.03,.7,'#b85c4a','art',1.3],['cermindinding','Cermin dinding','de',.6,.03,.9,'#c9d6dc','mirror',1.1],['jam','Jam dinding','de',.35,.03,.35,'#2b2b2b','art',2],['vas','Vas bunga','de',.3,.3,.8,'#4f7d4a','plant'],['gorden','Gorden','de',1.6,.1,2.4,'#cdb89a','curtain'],['partisi','Partisi / rak sekat','de',1.2,.35,2,'#8a6a4a','shelf'],['tanamangantung','Tanaman gantung','de',.4,.4,.5,'#4f7d4a','plant',2],['rakdinding','Rak dinding ambalan','de',.9,.25,.04,'#8a6a4a','box',1.6],
-['pohon','Pohon peneduh','ta',2.5,2.5,4,'#3f6e3a','tree'],['pohonbuah','Pohon buah (mangga/jambu)','ta',3,3,4.5,'#3f6e3a','tree'],['palem','Pohon palem','ta',1.5,1.5,3.5,'#4f7d4a','palm'],['tanaman','Tanaman pot','ta',.5,.5,1.2,'#4f7d4a','plant'],['semak','Semak / pagar tanaman','ta',2,.5,.8,'#4a7a40','hedge'],['rumput','Area rumput','ta',3,2,.02,'#8db06a','flat'],['bakbunga','Bak tanaman','ta',1.5,.5,.5,'#9a8f7e','planter'],['kolam','Kolam ikan','ta',2,1.2,.4,'#4f8fb0','pond'],['kolamrenang','Kolam renang','ta',3,6,.1,'#5aa9c9','pool'],['bangku','Bangku taman','ta',1.5,.5,.45,'#8a6a4a','bench'],['gazebo','Gazebo','ta',2.5,2.5,2.8,'#8a6a4a','gazebo'],['setapak','Jalan setapak','ta',1,3,.03,'#9e958a','flat'],['lamputaman','Lampu taman','ta',.2,.2,.7,'#3a3a3a','lamp'],['pagar','Pagar besi (2 m)','ta',2,.08,1.5,'#3a3a3a','fence'],['pintupagar','Pintu pagar geser','ta',3,.08,1.6,'#3a3a3a','fence'],['tembokpagar','Tembok pagar','ta',3,.15,1.8,'#cfcfca','box'],['jemuran','Jemuran','ta',1.8,.6,1.5,'#9a9a94','jemuran'],['tandon','Tandon air','ta',1,1,1.3,'#2f5f8f','cyl'],['kandang','Kandang hewan','ta',1,.8,.9,'#8a6a4a','box'],
+['pohon','Pohon peneduh','ta',2.5,2.5,4,'#3f6e3a','tree'],['pohonbuah','Pohon buah (mangga/jambu)','ta',3,3,4.5,'#3f6e3a','tree'],['cemara','Pohon cemara','ta',1.5,1.5,4,'#2f5f3a','pine'],['palem','Pohon palem','ta',1.5,1.5,3.5,'#4f7d4a','palm'],['tanamanhias','Tanaman hias besar (monstera)','ta',.8,.8,1.2,'#3f7f45','plant'],['tanaman','Tanaman pot','ta',.5,.5,1.2,'#4f7d4a','plant'],['bonsai','Bonsai','ta',.5,.5,.6,'#4f7d4a','plant'],['bedengbunga','Bedeng bunga','ta',2,.8,.4,'#e06c8f','flowers'],['potbunga','Pot bunga warna-warni','ta',.6,.6,.7,'#d9a03b','flowers'],['semak','Semak / pagar tanaman','ta',2,.5,.8,'#4a7a40','hedge'],['rumput','Rumput asli','ta',3,2,.02,'#8db06a','flat'],['rumputsintetis','Rumput sintetis','ta',3,2,.03,'#5fa848','flat'],['koral','Batu koral / kerikil hias','ta',2,1,.04,'#b9b2a6','pebbles'],['batupijakan','Batu pijakan (stepping stone)','ta',.6,3,.04,'#8f8a80','stones'],['batuhias','Batu hias besar','ta',.8,.6,.5,'#8d877c','rock'],['setapak','Jalan setapak','ta',1,3,.03,'#9e958a','flat'],['bakbunga','Bak tanaman','ta',1.5,.5,.5,'#9a8f7e','planter'],['vgarden','Taman vertikal (dinding tanaman)','ta',1.5,.25,2,'#4a7a40','vgarden'],['kolam','Kolam ikan','ta',2,1.2,.4,'#4f8fb0','pond'],['airmancur','Air mancur','ta',1.2,1.2,1.3,'#9fb7c4','fountain'],['kolamrenang','Kolam renang','ta',3,6,.1,'#5aa9c9','pool'],['pergola','Pergola','ta',3,2.5,2.6,'#8a6a4a','pergola'],['gazebo','Gazebo','ta',2.5,2.5,2.8,'#8a6a4a','gazebo'],['bangku','Bangku taman','ta',1.5,.5,.45,'#8a6a4a','bench'],['kursitaman','Kursi taman besi','ta',.6,.6,.85,'#2b2b2b','chair'],['lamputaman','Lampu taman','ta',.2,.2,.7,'#3a3a3a','lamp'],['bbq','Area BBQ / panggangan','ta',.9,.6,.9,'#2b2b2b','box'],
+['pagar','Pagar besi (2 m)','lu',2,.08,1.5,'#3a3a3a','fence'],['pintupagar','Pintu pagar geser','lu',3,.08,1.6,'#3a3a3a','fence'],['tembokpagar','Tembok pagar','lu',3,.15,1.8,'#cfcfca','box'],['jemuran','Jemuran','lu',1.8,.6,1.5,'#9a9a94','jemuran'],['tandon','Tandon air','lu',1,1,1.3,'#2f5f8f','cyl'],['kandang','Kandang hewan','lu',1,.8,.9,'#8a6a4a','box'],
 ['mobil','Mobil sedan / city car','ke',1.8,4.5,1.5,'#5b6b7c','car'],['mpv','Mobil MPV / SUV','ke',1.85,4.8,1.8,'#3b3b39','car'],['pickup','Mobil pick-up','ke',1.7,4.2,1.9,'#e4e6e8','car'],['motor','Motor','ke',.7,1.9,1.1,'#444444','moto'],['sepeda','Sepeda','ke',.6,1.7,1,'#2f6b5a','moto'],['kanopicarport','Kanopi carport','ke',3,5.5,2.7,'#3a3a3a','canopy'],['rakperkakas','Rak perkakas','ke',1.2,.45,1.8,'#9a9a94','shelf'],
-['tangga','Tangga lurus','st',1,3.6,3,'#9a9a94','stairs'],['tanggaL','Tangga L dengan bordes','st',2.2,2.2,3,'#9a9a94','stairsL'],['tanggaputar','Tangga putar','st',1.6,1.6,3,'#6d6d69','spiral'],['ramp','Ramp / bidang miring','st',1.2,3,.45,'#9a9a94','ramp'],['kolom','Kolom beton 30 × 30','st',.3,.3,3,'#9a9a94','column'],['kolombulat','Kolom bulat','st',.3,.3,3,'#cfcfca','cyl'],
+['tangga','Tangga lurus','st',1,3.6,3,'#9a9a94','stairs'],['tanggaL','Tangga L dengan bordes','st',2.2,2.2,3,'#9a9a94','stairsL'],['tanggaU','Tangga U (bordes balik)','st',2.2,3,3,'#9a9a94','stairsU'],['tanggaputar','Tangga putar (spiral)','st',1.6,1.6,3,'#6d6d69','spiral'],['tanggamelayang','Tangga melayang (floating)','st',.9,3.6,3,'#8a6a4a','floating'],['ramp','Ramp / bidang miring','st',1.2,3,.45,'#9a9a94','ramp'],['kolom','Kolom beton 30 × 30','st',.3,.3,3,'#9a9a94','column'],['kolombulat','Kolom bulat','st',.3,.3,3,'#cfcfca','cyl'],
+['mejacafe2','Meja cafe bulat (2 orang)','rs',.7,.7,.75,'#2b2b2b','tableround'],['mejacafe4','Meja cafe persegi (4 orang)','rs',.8,.8,.75,'#a88b65','table'],['kursicafe','Kursi cafe','rs',.45,.5,.85,'#3a3a3a','chair'],['barstool','Kursi bar (stool)','rs',.4,.4,.75,'#3a3a3a','stool'],['mejabar','Meja bar / counter','rs',2.4,.6,1.05,'#8a6a4a','box'],['booth','Sofa booth','rs',1.4,.6,1.1,'#8c3b2f','booth'],['mejabooth','Meja booth','rs',1.2,.7,.75,'#a88b65','table'],['mejapanjang','Meja makan panjang (8–10 orang)','rs',2.8,.9,.75,'#a88b65','table'],['bangkupanjang','Bangku panjang','rs',2.4,.35,.45,'#8a6a4a','bench'],['mejabulatbesar','Meja bulat besar (6 orang)','rs',1.4,1.4,.75,'#a88b65','tableround'],['lesehanpanjang','Meja lesehan panjang','rs',2.4,.7,.35,'#a88b65','table'],['tikar','Karpet / tikar lesehan','rs',3,2,.02,'#b8893f','flat'],['etalaselauk','Etalase lauk (prasmanan / warteg)','rs',1.6,.7,1.2,'#cfd8dc','glass'],['prasmanan','Meja prasmanan / buffet','rs',2,.7,.85,'#e8e4dc','box'],['counterbarista','Counter barista','rs',2,.7,1.05,'#3b3b39','kitchen'],['mesinkopi','Mesin kopi','rs',.5,.45,.45,'#2b2b2b','box',1.05],['komporresto','Kompor restoran (tungku besar)','rs',1.2,.7,.8,'#9a9a94','kitchen'],['mejastainless','Meja stainless dapur','rs',1.5,.7,.85,'#c8ccd0','table'],['chiller','Chiller / kulkas display','rs',1.2,.7,2,'#dfe6ea','glass'],['wastafelcuci','Wastafel cuci tangan','rs',.5,.4,.85,'#f4f4f2','sink'],['kasirresto','Meja kasir resto','rs',1.4,.6,1.05,'#a88b65','box'],['papanmenu','Papan menu','rs',1.2,.05,.8,'#2b2b2b','art',1.6],['payung','Payung meja outdoor','rs',2.2,2.2,2.4,'#b85c4a','umbrella'],
 ].map(a=>({k:a[0],n:a[1],g:G[a[2]],w:a[3],d:a[4],h:a[5],c:a[6],s:a[7],z:a[8]||0,l:a[9]||''}));
 const catOf=k=>CAT.find(c=>c.k===k)||{k,n:'Benda',g:G.k,s:'box',l:''};
 const isPoint=it=>catOf(it.k).s==='point';
+const STAIRS=['tangga','tanggaL','tanggaU','tanggaputar','tanggamelayang'];
 
 /* ---------- state ---------- */
 const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,all:true},walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true},recent:[],clip:null,bg:null};
@@ -436,8 +452,9 @@ async function download(name,data){
 const fileName=ext=>(P.name||'rumah').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().replace(/\s+/g,' ')+ext;
 
 /* ---------- ui helpers ---------- */
-let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
-function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.name]=i.value}else if(i.type==='text')v[i.name]=i.value.trim();else v[i.name]=parseFloat(String(i.value).replace(',','.'))})}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+let toastT;function toast(t,label,fn){const e=$('#toast');e.innerHTML='';const sp=document.createElement('span');sp.textContent=t;e.appendChild(sp);if(label&&fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{e.classList.remove('on');clearTimeout(toastT);fn()};e.appendChild(b)}e.classList.toggle('act',!!fn);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),fn?8000:3000)}
+const toastUndo=m=>toast(m,'Batalkan',()=>{undo();toast('Dibatalkan')});
+function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.name]=i.value}else if(i.type==='checkbox')v[i.name]=i.checked;else if(i.type==='text')v[i.name]=i.value.trim();else v[i.name]=parseFloat(String(i.value).replace(',','.'))})}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
 
 /* ---------- kanvas 2D ---------- */
 const c2=$('#c2'),ctx=c2.getContext('2d'),stage=$('#stage');
@@ -537,7 +554,7 @@ function drawOpening(c,op,w,X,Y,s,C,hl,alpha=1){
   c.strokeStyle=C.wall;c.lineWidth=1.5;for(const P0 of [A,B]){c.beginPath();c.moveTo(P0.x-nx*tw/2,P0.y-ny*tw/2);c.lineTo(P0.x+nx*tw/2,P0.y+ny*tw/2);c.stroke()}
   const t=op.type,side=op.flip?-1:1,sx=nx*side,sy=ny*side;
   const leaf=(H,O,r)=>{const E={x:H.x+sx*r,y:H.y+sy*r};c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.moveTo(H.x,H.y);c.lineTo(E.x,E.y);c.stroke();const a1=Math.atan2(O.y-H.y,O.x-H.x),a2=Math.atan2(E.y-H.y,E.x-H.x),cr=(O.x-H.x)*(E.y-H.y)-(O.y-H.y)*(E.x-H.x);c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.arc(H.x,H.y,r,a1,a2,cr<0);c.stroke();c.setLineDash([])};
-  if(t==='pintu'){const H=op.hinge?B:A,O=op.hinge?A:B;leaf(H,O,op.w*s)}
+  if(t==='pintu'||t==='wc'){const H=op.hinge?B:A,O=op.hinge?A:B;leaf(H,O,op.w*s);if(t==='wc'){c.fillStyle=C.mute;c.font='600 9.5px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('WC',(A.x+B.x)/2-sx*11,(A.y+B.y)/2-sy*11)}}
   else if(t==='ganda'){const M={x:(A.x+B.x)/2,y:(A.y+B.y)/2};leaf(A,M,op.w*s/2);leaf(B,M,op.w*s/2)}
   else if(t==='geser'){c.strokeStyle=C.ink;c.lineWidth=2;const o1=tw*.22;c.beginPath();c.moveTo(A.x+nx*o1,A.y+ny*o1);c.lineTo((A.x+B.x)/2+ux*6+nx*o1,(A.y+B.y)/2+uy*6+ny*o1);c.moveTo((A.x+B.x)/2-ux*6-nx*o1,(A.y+B.y)/2-uy*6-ny*o1);c.lineTo(B.x-nx*o1,B.y-ny*o1);c.stroke()}
   else if(t==='rolling'){c.strokeStyle=C.ink;c.lineWidth=1.5;c.setLineDash([8,4]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();c.setLineDash([]);c.fillStyle=C.ink;c.font='600 10px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('rolling door',(A.x+B.x)/2-sx*14,(A.y+B.y)/2-sy*14)}
@@ -546,10 +563,10 @@ function drawOpening(c,op,w,X,Y,s,C,hl,alpha=1){
   if(hl){c.strokeStyle='#ffe600';c.lineWidth=4;c.globalAlpha=alpha*.8;c.beginPath();c.moveTo(A.x+nx*(tw/2+4),A.y+ny*(tw/2+4));c.lineTo(B.x+nx*(tw/2+4),B.y+ny*(tw/2+4));c.stroke()}
   c.globalAlpha=1;
 }
-const ROUND=['plant','tree','palm','fan','cyl','tableround','flatround','beanbag','pendant','ceilingfan','lamp','spiral'];
+const ROUND=['plant','tree','palm','fan','cyl','tableround','flatround','beanbag','pendant','ceilingfan','lamp','spiral','stool','umbrella','fountain','pine','rock'];
 function drawItem(c,it,cx,cy,s,C,hl){
   const w=it.w*s,d=it.d*s,sh=catOf(it.k).s,round=ROUND.includes(sh),el=(it.z||0)>.3,LA={sofal:.9,kitchenL:.6,stairsL:1}[sh],ga=c.globalAlpha;
-  c.save();c.translate(cx,cy);c.rotate(it.rot*D2R);c.lineWidth=1;c.strokeStyle=C.ink;
+  c.save();c.translate(cx,cy);c.rotate(it.rot*D2R);if(it.mir)c.scale(-1,1);c.lineWidth=1;c.strokeStyle=C.ink;
   const shapePath=()=>{c.beginPath();if(round)c.ellipse(0,0,w/2,d/2,0,0,7);else if(LA){const a=Math.min(LA*s,w,d);c.moveTo(-w/2,-d/2);c.lineTo(w/2,-d/2);c.lineTo(w/2,-d/2+a);c.lineTo(-w/2+a,-d/2+a);c.lineTo(-w/2+a,d/2);c.lineTo(-w/2,d/2);c.closePath()}else c.rect(-w/2,-d/2,w,d)};
   c.fillStyle=it.c;c.globalAlpha=ga*(sh==='flat'||sh==='prayer'||sh==='flatround'||sh==='pool'?.45:.7);shapePath();c.fill();c.globalAlpha=ga;
   if(el)c.setLineDash([4,3]);shapePath();c.stroke();c.setLineDash([]);
@@ -593,11 +610,24 @@ function drawItem(c,it,cx,cy,s,C,hl){
     case 'moto':L(0,-d/2,0,d/2);L(-w/2,-d/2+.35*s,w/2,-d/2+.35*s);break;
     case 'prayer':c.beginPath();c.arc(0,-d/2+w/2,w*.32,Math.PI,0);c.stroke();break;
     case 'ac':case 'sign':case 'rail':case 'art':case 'mirror':case 'curtain':L(-w/2,0,w/2,0);break;
-    case 'beanbag':break;
+    case 'beanbag':case 'rock':break;
+    case 'stool':c.beginPath();c.arc(0,0,Math.min(w,d)*.2,0,7);c.stroke();break;
+    case 'booth':c.strokeRect(-w/2,-d/2,w,.15*s);break;
+    case 'umbrella':for(let k=0;k<8;k++){const a=k*Math.PI/4;L(0,0,Math.cos(a)*w/2,Math.sin(a)*d/2)}break;
+    case 'fountain':for(const f of [.35,.15]){c.beginPath();c.ellipse(0,0,w*f,d*f,0,0,7);c.stroke()}break;
+    case 'pine':for(let k=0;k<8;k++){const a=k*Math.PI/4;L(0,0,Math.cos(a)*w*.45,Math.sin(a)*d*.45)}break;
+    case 'pebbles':{c.save();c.beginPath();c.rect(-w/2,-d/2,w,d);c.clip();c.fillStyle=C.ink;c.globalAlpha=ga*.35;const st=7;for(let x=-w/2+3,i=0;x<w/2;x+=st,i++)for(let y=-d/2+3+(i%2)*3;y<d/2;y+=st){c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}c.restore();break}
+    case 'stones':{const n=Math.max(1,Math.floor(d/(w*1.3)));for(let k=0;k<n;k++){c.beginPath();c.ellipse(0,-d/2+d*(k+.5)/n,w*.42,Math.min(w*.38,d/n*.42),0,0,7);c.stroke()}break}
+    case 'flowers':{const cols=['#e0566f','#f2c230','#ffffff','#c05ad6'];let i=0;for(let x=-w/2+5;x<w/2;x+=9)for(let y=-d/2+5;y<d/2;y+=9){c.fillStyle=cols[i++%4];c.beginPath();c.arc(x,y,2.6,0,7);c.fill()}break}
+    case 'pergola':c.setLineDash([4,3]);for(let x=-w/2+.2*s;x<w/2;x+=.4*s)L(x,-d/2,x,d/2);c.setLineDash([]);break;
+    case 'vgarden':for(let k=1;k<4;k++)L(-w/2,-d/2+d*k/4,w/2,-d/2+d*k/4);break;
+    case 'floating':{const n=Math.max(2,Math.round(it.h/.18));for(let k=0;k<n;k++)c.strokeRect(-w/2,-d/2+d*k/n+1,w,d/n-2);c.lineWidth=1.6;L(0,d/2-.2*s,0,-d/2+.2*s);L(0,-d/2+.2*s,-.15*s,-d/2+.4*s);L(0,-d/2+.2*s,.15*s,-d/2+.4*s);break}
+    case 'stairsU':{const b=w/2,La=Math.min(s,d*.3),n=Math.max(4,Math.round(it.h/.18)),n1=Math.floor(n/2),n2=n-n1;for(let k=1;k<n1;k++){const y=d/2-(d-La)*k/n1;L(-w/2,y,0,y)}for(let k=1;k<n2;k++){const y=-d/2+La+(d-La)*k/n2;L(0,y,w/2,y)}L(-w/2,-d/2+La,w/2,-d/2+La);L(0,-d/2+La,0,d/2);c.lineWidth=1.6;L(-b/2,d/2-.2*s,-b/2,-d/2+La/2);L(-b/2,-d/2+La/2,b/2,-d/2+La/2);L(b/2,-d/2+La/2,b/2,d/2-.2*s);L(b/2,d/2-.2*s,b/2-.12*s,d/2-.35*s);L(b/2,d/2-.2*s,b/2+.12*s,d/2-.35*s);break}
     default:if(w>16&&d>16)L(-w/2,-d/2,w/2,d/2);
   }
   c.globalAlpha=ga;
   if(hl){c.lineWidth=4;c.strokeStyle=C.ink;c.strokeRect(-w/2-3,-d/2-3,w+6,d+6);c.lineWidth=2;c.strokeStyle=it.lock?'#c0392b':'#ffe600';c.strokeRect(-w/2-3,-d/2-3,w+6,d+6)}
+  if(it.mir)c.scale(-1,1);
   const rr=((it.rot%360)+360)%360,hz=(rr%180)<45||(rr%180)>135,av=hz?w:d;
   c.font='600 10.5px "Hanken Grotesk",sans-serif';const nm=it.n.length>20?it.n.slice(0,19)+'…':it.n;
   if(Math.min(w,d)>22&&c.measureText(nm).width<av*.92){c.rotate(-it.rot*D2R);c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='middle';c.globalAlpha=ga*.85;c.fillText(nm,0,0)}
@@ -733,13 +763,12 @@ $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(
 $('#pname').addEventListener('input',e=>{P.name=e.target.value});$('#pname').addEventListener('change',()=>commit());
 
 /* ---------- lantai ---------- */
-function renderFloors(){$('#floors').innerHTML=`<select id="floorSel" aria-label="Pilih lantai">${P.floors.map((f,i)=>`<option value="${i}" ${i===P.cur?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`+(S.view==='2d'?`<button class="add" data-fl="new">+ Lantai</button>`:'')}
+function renderFloors(){$('#floors').innerHTML=`<select id="floorSel" aria-label="Pilih lantai">${P.floors.map((f,i)=>`<option value="${i}" ${i===P.cur?'selected':''}>${esc(f.name)}</option>`).join('')}</select><button class="add" data-fl="mgr">Atur lantai</button>`}
 $('#floors').addEventListener('change',e=>{if(e.target.id==='floorSel'){P.cur=+e.target.value;S.sel=null;S.chain=null;S.poly=null;refresh()}});
-$('#floors').addEventListener('click',async e=>{const b=e.target.closest('[data-fl]');if(!b)return;
-  const r=await ask('Mau menambah apa?','Tambah',`<label class="chk"><input type="radio" name="jenis" value="lantai" checked>Lantai baru di atas (rumah bertingkat)</label><label class="chk"><input type="radio" name="jenis" value="mez">Mezanin (lantai setengah di dalam ${esc(F().name)})</label>`);if(!r)return;
-  if(r.jenis!=='mez'){P.floors.push(newFloor('Lantai '+(P.floors.filter(f=>f.elev==null).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toast('Lantai baru dibuat. Denah lantai di bawahnya tampil samar sebagai panduan.')}
-  else{const base=P.floors[P.cur];const m=newFloor('Mezanin',2.6);if(base.h<5){base.h=5.5;toast('Tinggi dinding '+base.name+' dinaikkan jadi 5,5 m supaya muat mezanin.')}else toast('Mezanin dibuat. Gambar lantainya dengan alat Ruangan, tandai area void, lalu pasang railing.');const ev=elevs();m.elev=+(ev[P.cur]+base.h/2+.15).toFixed(2);m.h=+(base.h-(m.elev-ev[P.cur])).toFixed(2);P.floors.splice(P.cur+1,0,m);P.cur=P.cur+1;S.sel=null;S.autoWalls=false;commit()}
-});
+$('#floors').addEventListener('click',e=>{if(e.target.closest('[data-fl=mgr]'))openFlm()});
+const isMez=(f,i)=>!!f.mez||(i>0&&f.elev!=null);
+function addFloorTop(){P.floors.push(newFloor('Lantai '+(P.floors.filter((f,i)=>!isMez(f,i)).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toastUndo(F().name+' ditambahkan. Denah lantai di bawahnya tampil samar sebagai panduan.')}
+function addMez(i){const base=P.floors[i];let msg='Mezanin ditambahkan di dalam '+base.name+'.';if(base.h<5){base.h=5.5;msg+=' Tinggi dinding '+base.name+' dinaikkan jadi 5,5 m.'}const m=newFloor('Mezanin '+base.name.replace(/^Lantai\s*/i,''),2.6);m.mez=true;const ev=elevs();m.elev=+(ev[i]+base.h/2+.15).toFixed(2);m.h=+(base.h-(m.elev-ev[i])).toFixed(2);P.floors.splice(i+1,0,m);P.cur=i+1;S.sel=null;S.autoWalls=false;commit();toastUndo(msg)}
 
 /* ---------- panel ---------- */
 const num=(label,f,val,unit,step=.01,min=0)=>{const disp=unit==='cm'?Math.round((+val||0)*100):unit==='rp'?Math.round(+val||0):+(+val||0).toFixed(2);return `<label class="fld"><span>${label}</span><span class="in"><input type="number" data-f="${f}" data-u="${unit}" value="${disp}" step="${unit==='cm'?1:unit==='rp'?1000:step}" min="${min}" inputmode="decimal"><i>${unit==='deg'?'°':unit==='rp'?'Rp':unit}</i></span></label>`};
@@ -753,8 +782,8 @@ function renderPanel(){
   if(s){const o=s.o;
     if(s.t==='wall'){const k=o.kind||'dinding';h+=`<h3>${esc(WK[k].n)}</h3><p>Seret ujungnya untuk memanjangkan. Ujung yang tersambung ikut bergerak.</p><label class="fld w"><span>Jenis</span>${sel_('kind',WK,k)}</label>${num('Panjang','len',len(o),'m')}${num('Tebal','t',o.t,'cm')}${num('Tinggi dinding','hh',o.hh||(k==='railing'?1:F().h),'m')}${k!=='kaca'?'<h4>Warna</h4>'+swc(k==='railing'?OPC:WALLC,o.c,'wc','c'):''}<div class="btns"><button data-a="split">Bagi dua</button><button data-a="del" class="dan">Hapus dinding</button></div>`}
     else if(s.t==='room'){const fl=FLOORS[o.floor]||FLOORS.keramik;h+=`<h3>Ruangan</h3><label class="fld w"><span>Nama</span><input type="text" data-f="name" data-live="1" value="${esc(o.name)}"></label>`+(o.pts?`<p>Bentuk bebas, ${o.pts.length} sudut.</p>`:num('Lebar (kiri–kanan)','w',o.w,'m')+num('Panjang (atas–bawah)','h',o.h,'m'))+`<div class="kv"><span>Luas</span><b>${fm(rarea(o))} m²</b></div><h4>Lantai</h4><label class="fld w">${sel_('floor',FLOORS,o.floor)}</label><div class="sw"><span class="small">Warna kustom</span><input type="color" data-f="col" value="${o.col||fl.c}">${o.col?'<button class="btn" data-a="nocol" style="width:auto;height:auto">Reset</button>':''}</div><p>${o.pts?'Seret untuk memindah beserta isinya.':'Seret kotak kuning di sudut untuk mengubah ukuran. Seret ruangan untuk memindah beserta isinya.'}</p><div class="btns"><button data-a="del">Hapus ruangan</button><button data-a="delroomw" class="dan">Hapus beserta dinding</button></div>`}
-    else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):0;h+=`<h3>${esc(OT[o.type].n)}</h3><label class="fld w"><span>Jenis</span>${sel_('type',OT,o.type)}</label>${num('Lebar','w',o.w,'cm')}${num('Tinggi','h',o.h,'cm')}${num('Tinggi dari lantai','sill',o.sill||0,'cm')}${num('Jarak dari ujung dinding','pos',o.t*L-o.w/2,'m')}<h4>Warna kusen / daun</h4>${swc(OPC,o.c||'#7a5a3c','oc','c')}<div class="btns"><button data-a="flip">Balik arah buka</button>${o.type==='pintu'?'<button data-a="hinge">Pindah engsel</button>':''}<button data-a="dup">Duplikat</button><button data-a="del" class="dan">Hapus</button></div>`}
-    else if(s.t==='item'){const c=catOf(o.k),pt=isPoint(o);h+=`<h3>${esc(o.n)}</h3><p>${esc(c.g)}${o.lock?' · terkunci':''}</p><label class="fld w"><span>Nama</span><input type="text" data-f="n" data-live="1" value="${esc(o.n)}"></label>`+(pt?'':num('Lebar','w',o.w,'cm')+num('Dalam / panjang','d',o.d,'cm'))+num('Tinggi','h',o.h,'cm')+num('Tinggi dari lantai','z',o.z||0,'cm')+(pt?'':num('Putar','rot',o.rot,'deg',1,-360))+`<label class="chk"><input type="checkbox" data-f="lock" ${o.lock?'checked':''}>Kunci posisi</label><h4>Warna</h4>${swc(ITEMC.map(c=>[c,c]),o.c,'ic','c')}${num('Harga (perkiraan)','price',o.price||0,'rp')}<label class="fld w"><span>Keterangan (merek, bahan, ukuran khusus)</span><input type="text" data-f="ket" data-live="1" value="${esc(o.ket||'')}"></label><div class="btns">${pt?'':'<button data-a="rot">Putar 90°</button><button data-a="snapwall">Tempel ke dinding</button>'}<button data-a="dup">Duplikat</button><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
+    else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):0;h+=`<h3>${esc(OT[o.type].n)}</h3><label class="fld w"><span>Jenis</span>${sel_('type',OT,o.type)}</label>${num('Lebar','w',o.w,'cm')}${num('Tinggi','h',o.h,'cm')}${num('Tinggi dari lantai','sill',o.sill||0,'cm')}${num('Jarak dari ujung dinding','pos',o.t*L-o.w/2,'m')}<h4>Ukuran cepat (lebar × tinggi)</h4><div class="btns">${(OT[o.type].g==='d'?[['70×200 WC',.7,2],['80×210 kamar',.8,2.1],['90×210 utama',.9,2.1],['140×210 ganda',1.4,2.1],['300×300 rolling',3,3]]:[['60×100',.6,1],['80×120',.8,1.2],['120×120',1.2,1.2],['150×150',1.5,1.5],['200×200 kaca',2,2]]).map(([n,w,h])=>`<button data-a="osz" data-v="${w}x${h}">${n}</button>`).join('')}</div><h4>Warna kusen / daun</h4>${swc(OPC,o.c||'#7a5a3c','oc','c')}<div class="btns"><button data-a="flip">Balik arah buka</button>${o.type==='pintu'||o.type==='wc'?'<button data-a="hinge">Pindah engsel</button>':''}<button data-a="dup">Duplikat</button><button data-a="del" class="dan">Hapus</button></div>`}
+    else if(s.t==='item'){const c=catOf(o.k),pt=isPoint(o);h+=`<h3>${esc(o.n)}</h3><p>${esc(c.g)}${o.lock?' · terkunci':''}</p><label class="fld w"><span>Nama</span><input type="text" data-f="n" data-live="1" value="${esc(o.n)}"></label>`+(STAIRS.includes(o.k)?`<label class="fld w"><span>Model tangga</span><select data-f="model">${STAIRS.map(k=>`<option value="${k}" ${k===o.k?'selected':''}>${esc(catOf(k).n)}</option>`).join('')}</select></label><div class="btns" style="margin:0 0 6px"><button data-a="stairh">Samakan tinggi dengan lantai</button><button data-a="mir">Balik arah kiri–kanan</button></div><p>Panah di denah menunjukkan arah naik.</p>`:'')+(pt?'':num('Lebar','w',o.w,'cm')+num('Dalam / panjang','d',o.d,'cm'))+num('Tinggi','h',o.h,'cm')+num('Tinggi dari lantai','z',o.z||0,'cm')+(pt?'':num('Putar','rot',o.rot,'deg',1,-360))+`<label class="chk"><input type="checkbox" data-f="lock" ${o.lock?'checked':''}>Kunci posisi</label><h4>Warna</h4>${swc(ITEMC.map(c=>[c,c]),o.c,'ic','c')}${num('Harga (perkiraan)','price',o.price||0,'rp')}<label class="fld w"><span>Keterangan (merek, bahan, ukuran khusus)</span><input type="text" data-f="ket" data-live="1" value="${esc(o.ket||'')}"></label><div class="btns">${pt?'':'<button data-a="rot">Putar 90°</button><button data-a="snapwall">Tempel ke dinding</button>'+(STAIRS.includes(o.k)?'':'<button data-a="mir">Cerminkan</button>')}<button data-a="dup">Duplikat</button><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
     else if(s.t==='note'){const i=F().notes.indexOf(o)+1;h+=`<h3>Catatan ${i}</h3><p>Tulis permintaanmu untuk tukang atau dekorator. Semua catatan muncul di Ringkasan dan PDF.</p><textarea data-f="text" data-live="1" placeholder="Contoh: dinding ini diberi aksen batu alam">${esc(o.text)}</textarea><div class="btns"><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus catatan</button></div>`}
     else if(s.t==='dim'){h+=`<h3>Garis ukur</h3><div class="kv"><span>Panjang</span><b>${fm(len(o))} m</b></div><p>Seret untuk memindah. Panah keyboard menggeser sedikit demi sedikit.</p><div class="btns"><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
   }else if(S.tool==='furn'){const q=S.q.trim().toLowerCase(),list=CAT.filter(c=>q?(c.n+' '+c.g).toLowerCase().includes(q):(!S.cg||c.g===S.cg)),groups={};list.forEach(c=>(groups[c.g]=groups[c.g]||[]).push(c));
@@ -800,7 +829,7 @@ panel.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
     if(s.t==='wall'){if(f==='len'&&v>.05){const L=len(o),ux=(o.x2-o.x1)/L,uy=(o.y2-o.y1)/L;moveEnd(F(),o,2,o.x1+ux*v,o.y1+uy*v)}else if(f==='t')o.t=Math.max(.02,v);else if(f==='hh')o.hh=v>0?v:undefined;else if(f==='c')o.c=v;else if(f==='kind'){o.kind=v;o.t=v==='dinding'?P.wallT:WK[v].t;if(v==='railing'){o.c='#444444';o.hh=undefined;F().openings=F().openings.filter(q=>q.wall!==o.id)}else if(o.c==='#444444')o.c='#f3f1ec'}}
     else if(s.t==='room'){if(!o.pts&&['w','h'].includes(f)){const n={x:o.x,y:o.y,w:Math.max(.3,v),h:o.h,[f]:Math.max(.3,v)};mapPts(boundaryPts(F(),o),o,n);Object.assign(o,n)}else if(f==='floor'){o.floor=v;delete o.col}else o[f]=v}
     else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):10;if(f==='type'){const d=OT[v];o.type=v;o.w=Math.min(d.w,L-.1);o.h=d.h;o.sill=d.sill}else if(f==='pos')o.t=clamp(v+o.w/2,o.w/2,L-o.w/2)/L;else if(f==='w'){o.w=clamp(v,.2,L-.05);o.t=clamp(o.t*L,o.w/2,L-o.w/2)/L}else if(f==='c')o.c=v;else o[f]=Math.max(0,v)}
-    else if(s.t==='item'){if(['w','d','h'].includes(f))o[f]=Math.max(.01,v);else if(f==='rot')o.rot=((v%360)+360)%360;else if(f==='price')o.price=Math.max(0,v);else o[f]=v}
+    else if(s.t==='item'){if(f==='model'){const old=catOf(o.k),nc=catOf(v);if(o.n===old.n)o.n=nc.n;o.k=v;o.w=nc.w;o.d=nc.d}else if(['w','d','h'].includes(f))o[f]=Math.max(.01,v);else if(f==='rot')o.rot=((v%360)+360)%360;else if(f==='price')o.price=Math.max(0,v);else o[f]=v}
   }else{
     const PF={lotOn:v=>{P.lot.on=v;setTimeout(fit,0)},lotW:v=>{P.lot.w=Math.max(1,v);P.lot.on=true;setTimeout(fit,0)},lotD:v=>{P.lot.d=Math.max(1,v);P.lot.on=true;setTimeout(fit,0)},lotSF:v=>{P.lot.sf=Math.max(0,v)},lotSB:v=>{P.lot.sb=Math.max(0,v)},lotSS:v=>{P.lot.ss=Math.max(0,v)},lotX:v=>{P.lot.x=v},lotY:v=>{P.lot.y=v},north:v=>{P.north=v},
       roofType:v=>{P.roof.type=v;S.r3.roof=v!=='none';syncR3()},roofPitch:v=>{P.roof.pitch=clamp(v,5,60)},roofOver:v=>{P.roof.over=clamp(v,0,2)},roofColor:v=>{P.roof.color=v},fh:v=>{F().h=Math.max(1,v)},wallT:v=>{P.wallT=Math.max(.02,v)},
@@ -814,13 +843,13 @@ async function act(a,v){
   const s=getSel(),f=F();
   if(a==='cat'){S.place=v;renderPanel();return}
   if(a==='cg'){S.cg=v;S.q='';renderPanel();return}
-  if(a==='tpl'){if(v==='blank')newDesign();else switchTo(TPL[v][1](),true);return}
+  if(a==='tpl'){if(v==='blank')newDesign();else createAndOffer(TPL[v][1]());return}
   if(a==='lib'){openLib();return}
   if(a==='ghconnect'){ghConnect(($('#ghtok')||{}).value||'');return}
   if(a==='ghsync'){ghSync(true);return}
   if(a==='ghoff'){if(await ask('Putuskan sinkron di perangkat ini? Desain yang sudah ada tetap tersimpan di perangkat ini dan di GitHub.','Putuskan')){GH.tok='';GH.gist='';GH.login='';try{['rr-gh-token','rr-gh-gist','rr-gh-login'].forEach(k=>localStorage.removeItem(k))}catch(e){}renderPanel();setSync('')}return}
   if(a==='saveas'){dupDesign(P.id,true);return}
-  if(a==='delfloor'){if(P.floors.length>1&&await ask(`Hapus ${f.name} beserta isinya?`,'Hapus')){P.floors.splice(P.cur,1);P.cur=Math.max(0,P.cur-1);S.sel=null;commit()}return}
+  if(a==='delfloor'){if(P.floors.length>1&&await ask(`Hapus ${f.name} beserta isinya?`,'Hapus')){const nm=f.name;P.floors.splice(P.cur,1);P.cur=Math.max(0,P.cur-1);S.sel=null;commit();toastUndo(nm+' dihapus.')}return}
   if(a==='autoelev'){f.elev=null;commit();return}
   if(a==='lotfit'){P.lot.on=true;commit();fit();return}
   if(a==='lotwalls'){const l=P.lot;l.on=true;const t=P.wallT,x0=l.x+l.ss+t/2,y0=l.y+l.sf+t/2,x1=l.x+l.w-l.ss-t/2,y1=l.y+l.d-l.sb-t/2;if(x1-x0<1||y1-y0<1){toast('Jarak mundur terlalu besar untuk ukuran tanah ini.');return}addWall(f,x0,y0,x1,y0,'dinding');addWall(f,x1,y0,x1,y1,'dinding');addWall(f,x1,y1,x0,y1,'dinding');addWall(f,x0,y1,x0,y0,'dinding');commit();fit();toast('Dinding keliling dibuat. Lanjutkan dengan dinding dalam, pintu dan jendela.');return}
@@ -832,6 +861,9 @@ async function act(a,v){
   else if(a==='delroomw'){const ws=f.walls.filter(w=>onRB(w.x1,w.y1,o)&&onRB(w.x2,w.y2,o)&&onRB((w.x1+w.x2)/2,(w.y1+w.y2)/2,o));ws.forEach(w=>del({t:'wall',id:w.id}));del(S.sel)}
   else if(a==='rot')o.rot=((o.rot||0)+90)%360;
   else if(a==='rot15')o.rot=((o.rot||0)+15)%360;
+  else if(a==='mir')o.mir=!o.mir;
+  else if(a==='stairh'){const ev=elevs(),up=ev.map((e,i)=>({e,i})).filter(x=>x.e>ev[P.cur]+.05).sort((a,b)=>a.e-b.e)[0];o.h=+((up?up.e-ev[P.cur]:f.h+.15)).toFixed(2);toast('Tinggi tangga '+fm(o.h)+' m'+(up?' (sampai '+P.floors[up.i].name+')':''))}
+  else if(a==='osz'){const [w,h]=v.split('x').map(Number),wl=wallOf(f,o.wall),L=wl?len(wl):10;o.w=Math.min(w,L-.1);o.h=h;o.t=clamp(o.t*L,o.w/2,L-o.w/2)/L}
   else if(a==='flip')o.flip=!o.flip;
   else if(a==='hinge')o.hinge=!o.hinge;
   else if(a==='wc'||a==='ic'||a==='oc')o.c=v;
@@ -849,7 +881,7 @@ function setView(v){S.view=v;document.querySelectorAll('#views button').forEach(
   if(v==='2d')req2();if(v==='3d')show3();if(v==='sum')renderSum()}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 function syncR3(){document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
-function refresh(){$('#pname').value=P.name;renderFloors();renderPanel();updUndo();req2();if(S.walk)WALK.y=elevs()[P.cur]+1.6;if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum()}
+function refresh(){$('#pname').value=P.name;renderFloors();renderPanel();updUndo();req2();if(S.walk)WALK.y=elevs()[P.cur]+1.6;if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
 
 /* ---------- 3D ---------- */
 let R3=null,dirty3=true,raf3=0,fitted=false;const orb={th:2.35,ph:.95,rad:30,tx:3,ty:2,tz:7};
@@ -908,7 +940,7 @@ function wall3D(w,f,base,grp,M){
 function open3D(o,c,g,M,cut,t){
   const sill=o.sill||0,h=Math.min(o.h,cut-sill);if(h<=.05)return;const side=o.flip?-1:1,s0=c-o.w/2,s1=c+o.w/2,wood=o.c||'#7a5a3c',fr=o.c||'#e9e9e6';
   const leaf=(x,width,left,ang=1.05)=>{const p=new THREE.Group();p.position.set(x,sill,0);g.add(p);box(width,h-.02,.04,wood,left?width/2:-width/2,(h-.02)/2,0,p,M);p.rotation.y=left?-side*ang:side*ang};
-  if(o.type==='pintu'){const left=!o.hinge;leaf(left?s0:s1,o.w-.03,left)}
+  if(o.type==='pintu'||o.type==='wc'){const left=!o.hinge;leaf(left?s0:s1,o.w-.03,left)}
   else if(o.type==='ganda'){leaf(s0,o.w/2-.02,true);leaf(s1,o.w/2-.02,false)}
   else if(o.type==='geser'){box(o.w/2+.04,h-.02,.03,'#9fc2d4',s0+o.w/4,sill+(h-.02)/2,.03,g,M,true);box(o.w/2+.04,h-.02,.03,'#9fc2d4',s0+o.w*.38,sill+(h-.02)/2,-.03,g,M,true);box(o.w,.05,t+.02,o.c||'#444444',c,sill+h-.025,0,g,M)}
   else if(o.type==='rolling'){if(o.h<=cut)box(o.w,.32,.32,'#8d8d88',c,sill+o.h-.16,side*(t/2+.16),g,M);box(.05,h,t+.04,'#555555',s0+.025,sill+h/2,0,g,M);box(.05,h,t+.04,'#555555',s1-.025,sill+h/2,0,g,M)}
@@ -916,7 +948,7 @@ function open3D(o,c,g,M,cut,t){
   else{box(o.w-.06,h-.06,.02,'#9fc2d4',c,sill+h/2,0,g,M,true);box(o.w,.05,t+.02,fr,c,sill+.025,0,g,M);if(sill+o.h<=cut)box(o.w,.05,t+.02,fr,c,sill+h-.025,0,g,M);box(.05,h,t+.02,fr,s0+.025,sill+h/2,0,g,M);box(.05,h,t+.02,fr,s1-.025,sill+h/2,0,g,M);if(o.w>1)box(.04,h,.05,fr,c,sill+h/2,0,g,M)}
 }
 function item3D(it,base,grp,M){
-  const g=new THREE.Group();g.position.set(it.x,base+(it.z||0),it.y);g.rotation.y=-it.rot*D2R;grp.add(g);
+  const g=new THREE.Group();g.position.set(it.x,base+(it.z||0),it.y);g.rotation.y=-it.rot*D2R;if(it.mir)g.scale.x=-1;grp.add(g);
   const w=it.w,d=it.d,h=it.h,c=it.c,B=(a,b,e,col,x,y,z,gl)=>box(a,b,e,col,x,y,z,g,M,gl),sh=catOf(it.k).s,C=(r1,r2,hh,col,x,y,z)=>cyl(r1,r2,hh,col,x,y,z,g,M);
   const legs=(hh,col,inset=.05,th=.05)=>{for(const sx of [-1,1])for(const sz of [-1,1])B(th,hh,th,col,sx*(w/2-inset),hh/2,sz*(d/2-inset))};
   switch(sh){
@@ -969,6 +1001,19 @@ function item3D(it,base,grp,M){
     case 'moto':B(.28,.45,d*.62,c,0,.62,0);for(const sz of [-1,1])C(.3,.3,.1,'#222222',0,.3,sz*(d/2-.3)).rotation.z=Math.PI/2;B(w,.04,.04,'#222222',0,h-.05,-d/2+.35);break;
     case 'prayer':case 'flat':B(w,Math.max(h,.015),d,c,0,Math.max(h,.015)/2,0);break;
     case 'rail':for(const s of [-1,1])B(.04,h,.04,c,s*w/2,h/2,0);B(w,.03,.03,c,0,h-.02,0);break;
+    case 'stool':C(w/2,w/2,.05,c,0,h-.025,0);C(.03,.03,h-.05,'#444444',0,(h-.05)/2,0);C(w*.35,w*.35,.02,'#444444',0,.01,0);break;
+    case 'booth':B(w,.45,d,c,0,.225,0);B(w,h,.15,c,0,h/2,-d/2+.075);break;
+    case 'umbrella':{C(.025,.025,h,'#888888',0,h/2,0);const m=new THREE.Mesh(new THREE.ConeGeometry(w/2,.5,8),mat(M,c));m.position.y=h-.15;m.castShadow=true;g.add(m);break}
+    case 'pine':{C(.1,.14,h*.3,'#6b4f3a',0,h*.15,0);const m=new THREE.Mesh(new THREE.ConeGeometry(w/2,h*.8,10),mat(M,c));m.position.y=h*.2+h*.4;m.castShadow=true;g.add(m);break}
+    case 'rock':ball(Math.min(w,d)/2,c,0,h*.4,0,g,M,h/Math.min(w,d)*1.1).scale.x=w/Math.min(w,d);break;
+    case 'pebbles':{B(w,.03,d,c,0,.015,0);let k=0;for(let x=-w/2+.15;x<w/2;x+=.3)for(let z=-d/2+.15;z<d/2;z+=.3){if(k++>120)break;ball(.05,(k%3)?'#d8d2c6':'#8f8a80',x+((k*37)%10-5)/60,.04,z+((k*53)%10-5)/60,g,M,.6)}break}
+    case 'stones':{const n=Math.max(1,Math.floor(d/(w*1.3)));for(let k=0;k<n;k++)C(w*.42,w*.42,.04,c,0,.02,-d/2+d*(k+.5)/n);break}
+    case 'flowers':{B(w,h*.45,d,'#8a6a4a',0,h*.225,0);const cols=['#e0566f','#f2c230','#ffffff','#c05ad6'];let k=0;for(let x=-w/2+.12;x<w/2;x+=.22)for(let z=-d/2+.12;z<d/2;z+=.22){ball(.07,'#4f7d4a',x,h*.5,z,g,M);ball(.05,cols[k++%4],x,h*.5+.09,z,g,M)}break}
+    case 'fountain':C(w/2,w/2,.4,'#bdbdb7',0,.2,0);C(w/2-.08,w/2-.08,.02,c,0,.39,0);C(.12,.15,h-.4,'#bdbdb7',0,.4+(h-.4)/2,0);C(w*.25,w*.12,.15,'#bdbdb7',0,h-.05,0);break;
+    case 'pergola':{for(const sx of [-1,1])for(const sz of [-1,1])B(.12,h,.12,c,sx*(w/2-.06),h/2,sz*(d/2-.06));for(const sz of [-1,1])B(w,.15,.08,c,0,h-.08,sz*(d/2-.06));for(let x=-w/2+.15;x<w/2;x+=.4)B(.05,.12,d+.2,c,x,h+.04,0);break}
+    case 'vgarden':{B(w,h,.05,'#6d6d69',0,h/2,-d/2+.025);let k=0;for(let y=.25;y<h;y+=.3)for(let x=-w/2+.15;x<w/2;x+=.25)ball(.14,(k++%2)?c:'#5f9a52',x,y,-d/2+.12,g,M,.9);break}
+    case 'floating':{const n=Math.max(2,Math.round(h/.18)),rise=h/n,run=d/n;for(let k=0;k<n;k++)B(w,.05,run-.02,c,0,rise*(k+1)-.025,d/2-run*(k+.5));B(.02,h+.9,d,'#bcd7e3',w/2-.01,(h+.9)/2,0,true);break}
+    case 'stairsU':{const b=w/2,La=Math.min(1,d*.3),n=Math.max(4,Math.round(h/.18)),n1=Math.floor(n/2),n2=n-n1,rise=h/n,r1=(d-La)/n1,r2=(d-La)/n2;for(let k=0;k<n1;k++)B(b,rise*(k+1),r1,c,-w/4,rise*(k+1)/2,d/2-r1*(k+.5));B(w,rise*n1,La,c,0,rise*n1/2,-d/2+La/2);for(let k=0;k<n2;k++)B(b,rise*(n1+k+1),r2,c,w/4,rise*(n1+k+1)/2,-d/2+La+r2*(k+.5));break}
     case 'point':B(Math.max(w,.06),Math.max(h,.03),Math.max(d,.04),c,0,Math.max(h,.03)/2,0);break;
     default:B(w,h,d,c,0,h/2,0);
   }
@@ -1092,17 +1137,22 @@ function switchTo(np,isNew){if(P&&P.savedAt)storeProj(P);P=normalize(np);if(!P.i
   S.sel=null;S.chain=null;S.poly=null;S.dimA=null;S.r3.roof=false;fitted=false;if(S.walk&&R3)setWalk(false);syncR3();resetHist();
   if(isNew)persist();else{try{localStorage.setItem(LSC,P.id)}catch(e){}status('Tersimpan')}
   closeLib();if(S.view!=='2d')setView('2d');fit();refresh();panel.scrollTop=0;toast(isNew?'Desain baru dibuat: '+P.name:'Membuka: '+P.name)}
-async function newDesign(){const r=await ask('Desain baru. Desain lain tetap tersimpan di "Desain saya". Berapa ukuran tanahnya?','Buat desain',nameInput('Rumah impian '+(LIST.length+1))+lotInputs(P.lot.w||6,P.lot.d||15));if(!r)return;const np=blank();np.name=r.nama||np.name;np.lot={...np.lot,on:true,w:Math.max(1,r.w||6),d:Math.max(1,r.d||15)};switchTo(np,true)}
+async function newDesign(){const r=await ask('Desain baru. Desain lain tetap tersimpan di "Desain saya".','Buat desain',nameInput('Rumah impian '+(LIST.length+1))+lotInputs(P.lot.w||6,P.lot.d||15)+`<label class="fld"><span>Jumlah lantai</span><span class="in"><input name="lantai" type="number" min="1" max="6" step="1" value="1" inputmode="numeric"><i>lantai</i></span></label><label class="chk"><input type="checkbox" name="mez">Ada mezanin di Lantai 1 (bagian depan dibuat tinggi / double height)</label><p class="small">Lantai dan mezanin masih bisa ditambah atau dihapus nanti lewat tombol <b>Atur lantai</b>.</p>`);if(!r)return;
+  const np=blank();np.name=r.nama||np.name;np.lot={...np.lot,on:true,w:Math.max(1,r.w||6),d:Math.max(1,r.d||15)};const n=clamp(Math.round(r.lantai||1),1,6);np.floors=[];for(let k=1;k<=n;k++)np.floors.push(newFloor('Lantai '+k,3));
+  if(r.mez){np.floors[0].h=5.5;const m=newFloor('Mezanin 1',2.6);m.mez=true;m.elev=2.9;np.floors.splice(1,0,m)}
+  createAndOffer(np)}
+function createAndOffer(np){const prev=P&&P.savedAt?P.id:null;switchTo(np,true);const nid=P.id;toast('Desain baru dibuat: '+P.name,'Batalkan',()=>{removeDesign(nid);const p=prev&&loadProj(prev);if(p)switchTo(p,false);else{P=sample();P.id=uid();resetHist();fit();refresh()}toast('Dibatalkan, kembali ke desain sebelumnya')})}
+function removeDesign(id){try{localStorage.removeItem(LSP(id))}catch(_){}LIST=LIST.filter(x=>x.id!==id);saveList();dbDelete(id);ghDel(id)}
 function dupDesign(id,fromPanel){const src=id===P.id?P:loadProj(id);if(!src)return;if(id===P.id&&!P.savedAt){P.savedAt=Date.now();persist()}const np=JSON.parse(JSON.stringify(src));np.id=uid();np.name=src.name+' (salinan)';np.savedAt=Date.now();storeProj(np,false);upsert(np,thumbOf(np));if(dbReady)dbPut(np).catch(()=>{});if(S.libOpen)renderLib();toast(fromPanel?'Salinan disimpan di "Desain saya". Kamu masih di desain yang sama.':'Desain diduplikat')}
 $('#libbtn').onclick=openLib;
 $('#lib').addEventListener('click',async e=>{const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l,id=b.dataset.id;
   if(a==='close'){closeLib();return}
   if(a==='new'){newDesign();return}
-  if(a==='t36'||a==='kios'){switchTo(TPL[a][1](),true);return}
-  if(a==='open'){if(id===P.id){closeLib();return}const p=loadProj(id);if(!p){toast('Desain ini tidak bisa dibuka.');return}switchTo(p,false);return}
+  if(a==='t36'||a==='kios'){createAndOffer(TPL[a][1]());return}
+  if(a==='open'){if(id===P.id){closeLib();return}const p=loadProj(id);if(!p){toast('Desain ini tidak bisa dibuka.');return}const prev=P.savedAt?P.id:null;switchTo(p,false);if(prev)toast('Membuka: '+P.name,'Kembali',()=>{const q=loadProj(prev);if(q)switchTo(q,false)});return}
   if(a==='dup'){dupDesign(id);return}
   if(a==='ren'){const e2=LIST.find(x=>x.id===id)||{name:P.name};const r=await ask('Ganti nama desain','Simpan',nameInput(e2.name));if(!r||!r.nama)return;if(id===P.id){P.name=r.nama;commit()}else{const p=loadProj(id);if(!p)return;p.name=r.nama;p.savedAt=Date.now();storeProj(p,false);upsert(p);if(dbReady)dbPut(p).catch(()=>{})}renderLib();return}
-  if(a==='del'){const e2=LIST.find(x=>x.id===id)||{name:P.name};if(!await ask(`Hapus desain "${e2.name}"? Desain yang dihapus tidak bisa dikembalikan.`,'Hapus'))return;try{localStorage.removeItem(LSP(id))}catch(_){}LIST=LIST.filter(x=>x.id!==id);saveList();dbDelete(id);ghDel(id);
+  if(a==='del'){const e2=LIST.find(x=>x.id===id)||{name:P.name};if(!await ask(`Hapus desain "${e2.name}"? Desain yang dihapus tidak bisa dikembalikan.`,'Hapus'))return;removeDesign(id);
     if(id===P.id){const nx=LIST[0]&&loadProj(LIST[0].id);P=null;if(nx)switchTo(nx,false);else{P=blank();P.id=uid();resetHist();fit();refresh()}openLib()}else renderLib();toast('Desain dihapus');return}
 });
 $('#libopen').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const np=JSON.parse(await file.text());if(!np.floors||!np.floors.length)throw 0;const nd=normalize({...np,cur:0});nd.id=uid();switchTo(nd,true)}catch(err){toast('File proyek tidak bisa dibaca.')}};
@@ -1155,6 +1205,21 @@ async function ghSync(manual){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync(false)});
 window.addEventListener('online',()=>ghSync(false));
+
+/* ---------- atur lantai ---------- */
+function openFlm(){renderFlm();$('#flm').hidden=false;$('#flm').scrollTop=0}
+function closeFlm(){$('#flm').hidden=true}
+function renderFlm(){const ev=elevs(),order=P.floors.map((f,i)=>i).sort((a,b)=>ev[b]-ev[a]||b-a);
+  $('#flmlist').innerHTML=order.map(i=>{const f=P.floors[i],mz=isMez(f,i),w=f.walls.length,r=f.rooms.length,it=f.items.length;
+    return `<div class="frow${i===P.cur?' cur':''}"><div class="fic${mz?' mz':''}">${mz?'M':esc(String(P.floors.slice(0,i+1).filter((g,k)=>!isMez(g,k)).length))}</div><div class="fin"><b>${esc(f.name)}</b><span>${mz?'Mezanin':'Lantai biasa'} · dinding setinggi ${fm(f.h)} m · mulai ${fm(ev[i])} m dari tanah</span><span>${r} ruangan · ${w} dinding · ${it} perabot${!r&&!w&&!it?' · masih kosong':''}</span>${i===P.cur?'<span class="badge">Sedang didesain</span>':''}</div><div class="btns"><button class="pri" data-m="open" data-i="${i}">Desain lantai ini</button>${mz?'':`<button data-m="mez" data-i="${i}">+ Mezanin di dalamnya</button>`}<button data-m="ren" data-i="${i}">Ganti nama</button>${P.floors.length>1?`<button data-m="del" data-i="${i}" class="dan">Hapus</button>`:''}</div></div>`}).join('')+`<div class="frow ground"><div class="fic g">▭</div><div class="fin"><b>Tanah</b><span>${P.lot.on?'Batas tanah '+fm(P.lot.w)+' × '+fm(P.lot.d)+' m':'Batas tanah belum diatur'}</span></div></div>`}
+$('#flm').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,i=+b.dataset.i;
+  if(a==='close'){closeFlm();return}
+  if(a==='addtop'){addFloorTop();renderFlm();return}
+  if(a==='open'){P.cur=i;S.sel=null;S.chain=null;S.poly=null;closeFlm();if(S.view==='sum')setView('2d');refresh();if(S.view==='2d')fit();toast('Sekarang mendesain: '+P.floors[i].name);return}
+  if(a==='mez'){addMez(i);renderFlm();return}
+  if(a==='ren'){const f=P.floors[i];const r=await ask('Ganti nama lantai','Simpan',`<label class="fld w"><span>Nama lantai</span><input name="nama" type="text" value="${esc(f.name)}" maxlength="40"></label>`);if(!r||!r.nama)return;f.name=r.nama;commit();renderFlm();return}
+  if(a==='del'){const f=P.floors[i],n=f.walls.length+f.rooms.length+f.items.length;if(!await ask(`Hapus ${f.name}${n?' beserta isinya ('+f.rooms.length+' ruangan, '+f.walls.length+' dinding, '+f.items.length+' perabot)':''}?`,'Hapus'))return;P.floors.splice(i,1);if(P.cur>=i)P.cur=Math.max(0,P.cur-1);S.sel=null;commit();renderFlm();toastUndo(f.name+' dihapus.');return}
+});
 
 /* ---------- mulai ---------- */
 {const cid=localStorage.getItem(LSC);if(cid)P=loadProj(cid)}
