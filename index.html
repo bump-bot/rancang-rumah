@@ -99,6 +99,7 @@ button{cursor:pointer}
     <button data-t="pan" title="Geser denah (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>Geser</button>
     <button data-t="wall" title="Dinding (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V6h16" stroke-width="4"/></svg>Dinding</button>
     <button data-t="room" title="Ruangan (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 5h16v8h-7v6H4z"/></svg>Ruangan</button>
+    <button data-t="roof" title="Atap (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12 12 4l10 8"/><path d="M5 10v9h14v-9"/><path d="M8 4h3"/></svg>Atap</button>
     <button data-t="door" title="Pintu (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M6 20V6"/><path d="M6 6a14 14 0 0 1 14 14" stroke-dasharray="2 2"/></svg>Pintu</button>
     <button data-t="window" title="Jendela (J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="6"/><path d="M3 12h18"/></svg>Jendela</button>
     <button data-t="furn" title="Perabot (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 11h18v6H3zM5 17v2M19 17v2"/></svg>Perabot</button>
@@ -231,7 +232,7 @@ button{cursor:pointer}
 .frow.ground{background:var(--panel);border-style:dashed}
 .fic{width:52px;height:52px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px}
 .fic.mz{background:var(--acc);color:#111}.fic.g{background:#3f8a4a;color:#fff}
-.fin b{display:block;font-size:17px}.fin span{display:block;color:var(--mute);font-size:13.5px}.fin .badge{display:inline-block;color:#111}
+.fin b{display:block;font-size:17px}.fin span{display:block;color:var(--mute);font-size:13.5px}.fin .badge{display:inline-block;color:#111}.fin .warn{color:#c0392b;font-weight:600}
 @media(max-width:600px){.frow .btns{grid-column:1/-1}}
 </style>
 <div class="lib" id="lib" hidden role="dialog" aria-label="Desain saya"><div class="libin"><div class="libhead"><div><h2>Desain saya</h2><p id="libcount"></p></div><button class="btn" data-l="close">Tutup</button></div>
@@ -266,10 +267,11 @@ const WALLC=[['Putih','#f3f1ec'],['Krem','#eadcc0'],['Abu muda','#cfcfca'],['Sag
 const ITEMC=['#f4f4f2','#e8e4dc','#c9b79c','#c49d6c','#a88b65','#8a6a4a','#6b7b8c','#3a3a3a','#b85c4a','#4f7d4a','#2f6b5a','#cfd8dc','#ffe600','#2f5f8f'];
 const OPC=[['Kayu','#7a5a3c'],['Kayu muda','#b08a5a'],['Putih','#f2f2f0'],['Hitam','#2b2b2b'],['Aluminium','#b9bcbf']];
 const ROOFC=[['Terakota','#a8492f'],['Genteng hitam','#3a3a3a'],['Abu','#7d7d78'],['Hijau','#4b6b4f'],['Biru','#3f5f80'],['Coklat','#6b4a33']];
+const RT2={dak:{n:'Dak beton (datar)',p:0},pelana:{n:'Pelana (segitiga)',p:30},perisai:{n:'Perisai / limasan',p:30},miring:{n:'Miring satu sisi (modern)',p:10},kupu:{n:'Kupu-kupu (modern)',p:8},kanopi:{n:'Kanopi datar (modern)',p:3},joglo:{n:'Joglo (tradisional)',p:45}};
 const RT={pelana:{n:'Pelana'},perisai:{n:'Perisai / limasan'},miring:{n:'Miring satu sisi'},datar:{n:'Dak beton datar'},none:{n:'Tanpa atap'}};
 const OT={pintu:{n:'Pintu',w:.9,h:2.1,sill:0,g:'d'},wc:{n:'Pintu kamar mandi / WC',w:.7,h:2,sill:0,g:'d'},ganda:{n:'Pintu ganda',w:1.4,h:2.1,sill:0,g:'d'},geser:{n:'Pintu geser kaca',w:1.6,h:2.1,sill:0,g:'d'},rolling:{n:'Rolling door / folding gate',w:3,h:3,sill:0,g:'d'},bukaan:{n:'Bukaan tanpa pintu',w:1.2,h:2.2,sill:0,g:'d'},jendela:{n:'Jendela',w:1.2,h:1.2,sill:.9,g:'w'},kacamati:{n:'Kaca mati / jendela besar',w:2,h:2,sill:.3,g:'w'},ventilasi:{n:'Ventilasi / jendela kecil',w:.6,h:.5,sill:1.7,g:'w'}};
 const WK={dinding:{n:'Dinding bata / hebel',t:.15},kaca:{n:'Dinding kaca (etalase)',t:.1},railing:{n:'Railing / pagar pembatas',t:.06}};
-const G={k:'Kustom',tm:'Ruang tamu & keluarga',kt:'Kamar tidur',dp:'Dapur',mk:'Ruang makan',km:'Kamar mandi',rs:'Restoran, cafe & rumah makan',el:'Elektronik',ls:'Lampu, listrik & air',ki:'Kios & toko',ko:'Kantor & belajar',an:'Anak & hobi',ib:'Ibadah',de:'Dekorasi',ta:'Taman',lu:'Pagar & luar rumah',ke:'Kendaraan & garasi',st:'Tangga & struktur'};
+const G={k:'Kustom',tm:'Ruang tamu & keluarga',kt:'Kamar tidur',dp:'Dapur',mk:'Ruang makan',km:'Kamar mandi',rs:'Restoran, cafe & rumah makan',el:'Elektronik',ls:'Lampu, listrik & air',ki:'Kios & toko',ko:'Kantor & belajar',an:'Anak & hobi',ib:'Ibadah',de:'Dekorasi',ta:'Taman',lu:'Pagar & luar rumah',ke:'Kendaraan & parkir',st:'Tangga & struktur'};
 const CAT=[
 ['kustom','Benda kustom kotak','k',1,1,1,'#a88b65','box'],['kustombulat','Benda kustom bulat','k',1,1,1,'#a88b65','cyl'],
 ['sofa3','Sofa 3 dudukan','tm',2.1,.9,.8,'#6b7b8c','sofa'],['sofa2','Sofa 2 dudukan','tm',1.6,.9,.8,'#6b7b8c','sofa'],['sofa1','Kursi sofa','tm',.9,.85,.8,'#6b7b8c','sofa'],['sofal','Sofa L','tm',2.4,1.6,.8,'#6b7b8c','sofal'],['sofabed','Sofa bed','tm',2,.95,.8,'#8c7b6b','sofa'],['mejatamu','Meja tamu','tm',1.1,.6,.45,'#a88b65','table'],['mejasudut','Meja sudut','tm',.5,.5,.55,'#a88b65','table'],['lesehan','Meja lesehan','tm',1.2,.8,.35,'#a88b65','table'],['bufet','Bufet / lemari pajangan','tm',1.6,.45,.9,'#8a6a4a','box'],['rakbuku','Rak buku','tm',1.2,.35,1.9,'#8a6a4a','shelf'],['karpet','Karpet','tm',2,1.5,.02,'#b85c4a','flat'],['karpetbulat','Karpet bulat','tm',1.6,1.6,.02,'#a0673f','flatround'],['beanbag','Bean bag','tm',.8,.8,.6,'#c98b6b','beanbag'],['piano','Piano','tm',1.5,.6,1.2,'#2b2b2b','box'],['akuarium','Akuarium + meja','tm',1.2,.45,1.35,'#9fc2d4','glass'],
@@ -286,7 +288,9 @@ const CAT=[
 ['lukisan','Lukisan / hiasan dinding','de',1,.03,.7,'#b85c4a','art',1.3],['cermindinding','Cermin dinding','de',.6,.03,.9,'#c9d6dc','mirror',1.1],['jam','Jam dinding','de',.35,.03,.35,'#2b2b2b','art',2],['vas','Vas bunga','de',.3,.3,.8,'#4f7d4a','plant'],['gorden','Gorden','de',1.6,.1,2.4,'#cdb89a','curtain'],['partisi','Partisi / rak sekat','de',1.2,.35,2,'#8a6a4a','shelf'],['tanamangantung','Tanaman gantung','de',.4,.4,.5,'#4f7d4a','plant',2],['rakdinding','Rak dinding ambalan','de',.9,.25,.04,'#8a6a4a','box',1.6],
 ['pohon','Pohon peneduh','ta',2.5,2.5,4,'#3f6e3a','tree'],['pohonbuah','Pohon buah (mangga/jambu)','ta',3,3,4.5,'#3f6e3a','tree'],['cemara','Pohon cemara','ta',1.5,1.5,4,'#2f5f3a','pine'],['palem','Pohon palem','ta',1.5,1.5,3.5,'#4f7d4a','palm'],['tanamanhias','Tanaman hias besar (monstera)','ta',.8,.8,1.2,'#3f7f45','plant'],['tanaman','Tanaman pot','ta',.5,.5,1.2,'#4f7d4a','plant'],['bonsai','Bonsai','ta',.5,.5,.6,'#4f7d4a','plant'],['bedengbunga','Bedeng bunga','ta',2,.8,.4,'#e06c8f','flowers'],['potbunga','Pot bunga warna-warni','ta',.6,.6,.7,'#d9a03b','flowers'],['semak','Semak / pagar tanaman','ta',2,.5,.8,'#4a7a40','hedge'],['rumput','Rumput asli','ta',3,2,.02,'#8db06a','flat'],['rumputsintetis','Rumput sintetis','ta',3,2,.03,'#5fa848','flat'],['koral','Batu koral / kerikil hias','ta',2,1,.04,'#b9b2a6','pebbles'],['batupijakan','Batu pijakan (stepping stone)','ta',.6,3,.04,'#8f8a80','stones'],['batuhias','Batu hias besar','ta',.8,.6,.5,'#8d877c','rock'],['setapak','Jalan setapak','ta',1,3,.03,'#9e958a','flat'],['bakbunga','Bak tanaman','ta',1.5,.5,.5,'#9a8f7e','planter'],['vgarden','Taman vertikal (dinding tanaman)','ta',1.5,.25,2,'#4a7a40','vgarden'],['kolam','Kolam ikan','ta',2,1.2,.4,'#4f8fb0','pond'],['airmancur','Air mancur','ta',1.2,1.2,1.3,'#9fb7c4','fountain'],['kolamrenang','Kolam renang','ta',3,6,.1,'#5aa9c9','pool'],['pergola','Pergola','ta',3,2.5,2.6,'#8a6a4a','pergola'],['gazebo','Gazebo','ta',2.5,2.5,2.8,'#8a6a4a','gazebo'],['bangku','Bangku taman','ta',1.5,.5,.45,'#8a6a4a','bench'],['kursitaman','Kursi taman besi','ta',.6,.6,.85,'#2b2b2b','chair'],['lamputaman','Lampu taman','ta',.2,.2,.7,'#3a3a3a','lamp'],['bbq','Area BBQ / panggangan','ta',.9,.6,.9,'#2b2b2b','box'],
 ['pagar','Pagar besi (2 m)','lu',2,.08,1.5,'#3a3a3a','fence'],['pintupagar','Pintu pagar geser','lu',3,.08,1.6,'#3a3a3a','fence'],['tembokpagar','Tembok pagar','lu',3,.15,1.8,'#cfcfca','box'],['jemuran','Jemuran','lu',1.8,.6,1.5,'#9a9a94','jemuran'],['tandon','Tandon air','lu',1,1,1.3,'#2f5f8f','cyl'],['kandang','Kandang hewan','lu',1,.8,.9,'#8a6a4a','box'],
-['mobil','Mobil sedan / city car','ke',1.8,4.5,1.5,'#5b6b7c','car'],['mpv','Mobil MPV / SUV','ke',1.85,4.8,1.8,'#3b3b39','car'],['pickup','Mobil pick-up','ke',1.7,4.2,1.9,'#e4e6e8','car'],['motor','Motor','ke',.7,1.9,1.1,'#444444','moto'],['sepeda','Sepeda','ke',.6,1.7,1,'#2f6b5a','moto'],['kanopicarport','Kanopi carport','ke',3,5.5,2.7,'#3a3a3a','canopy'],['rakperkakas','Rak perkakas','ke',1.2,.45,1.8,'#9a9a94','shelf'],
+['citycar','Mobil city car (mis. Brio, Agya)','ke',1.65,3.65,1.5,'#c0392b','car',0,'city'],['sedan','Mobil sedan (mis. Vios, City)','ke',1.73,4.42,1.47,'#5b6b7c','car',0,'sedan'],['mobil','Mobil MPV (mis. Avanza, Xenia)','ke',1.73,4.4,1.7,'#d9d9d6','car',0,'mpv'],['mpv','Mobil MPV besar (mis. Innova)','ke',1.85,4.75,1.8,'#3b3b39','car',0,'mpv'],['suv','Mobil SUV (mis. Fortuner, Pajero)','ke',1.86,4.8,1.84,'#2b2b2b','car',0,'suv'],['pickup','Mobil pick-up (mis. L300, Gran Max)','ke',1.7,4.2,1.9,'#e4e6e8','car',0,'pickup'],['van','Minibus (mis. HiAce, Elf)','ke',1.88,5.4,2.3,'#f0f0ee','car',0,'van'],['truk','Truk engkel (box)','ke',2,6,2.8,'#2f5f8f','car',0,'truck'],
+['motor','Motor matic (mis. Beat, Vario)','ke',.69,1.88,1.08,'#444444','moto',0,'matic'],['motorbebek','Motor bebek (mis. Supra, Revo)','ke',.7,1.92,1.08,'#8c1c1c','moto',0,'bebek'],['motorbesar','Motor matic besar (mis. NMAX, PCX)','ke',.74,1.95,1.16,'#2b2b2b','moto',0,'maxi'],['motorsport','Motor sport (mis. CBR, R15)','ke',.72,2,1.1,'#1f4fa0','moto',0,'sport'],['sepeda','Sepeda','ke',.6,1.7,1,'#2f6b5a','moto',0,'bike'],
+['parkirmobil','Garis parkir mobil 2,5 × 5 m','ke',2.5,5,.005,'#ffffff','parkline'],['parkirmotor','Garis parkir motor 0,8 × 2 m','ke',.8,2,.005,'#ffffff','parkline'],['polisitidur','Polisi tidur','ke',3,.4,.08,'#f2c230','bump'],['panah','Marka panah arah','ke',.8,2,.005,'#ffffff','arrow'],['kanopicarport','Kanopi carport (benda)','ke',3,5.5,2.7,'#3a3a3a','canopy'],['rakperkakas','Rak perkakas','ke',1.2,.45,1.8,'#9a9a94','shelf'],
 ['tangga','Tangga lurus','st',1,3.6,3,'#9a9a94','stairs'],['tanggaL','Tangga L dengan bordes','st',2.2,2.2,3,'#9a9a94','stairsL'],['tanggaU','Tangga U (bordes balik)','st',2.2,3,3,'#9a9a94','stairsU'],['tanggaputar','Tangga putar (spiral)','st',1.6,1.6,3,'#6d6d69','spiral'],['tanggamelayang','Tangga melayang (floating)','st',.9,3.6,3,'#8a6a4a','floating'],['ramp','Ramp / bidang miring','st',1.2,3,.45,'#9a9a94','ramp'],['kolom','Kolom beton 30 × 30','st',.3,.3,3,'#9a9a94','column'],['kolombulat','Kolom bulat','st',.3,.3,3,'#cfcfca','cyl'],
 ['mejacafe2','Meja cafe bulat (2 orang)','rs',.7,.7,.75,'#2b2b2b','tableround'],['mejacafe4','Meja cafe persegi (4 orang)','rs',.8,.8,.75,'#a88b65','table'],['kursicafe','Kursi cafe','rs',.45,.5,.85,'#3a3a3a','chair'],['barstool','Kursi bar (stool)','rs',.4,.4,.75,'#3a3a3a','stool'],['mejabar','Meja bar / counter','rs',2.4,.6,1.05,'#8a6a4a','box'],['booth','Sofa booth','rs',1.4,.6,1.1,'#8c3b2f','booth'],['mejabooth','Meja booth','rs',1.2,.7,.75,'#a88b65','table'],['mejapanjang','Meja makan panjang (8–10 orang)','rs',2.8,.9,.75,'#a88b65','table'],['bangkupanjang','Bangku panjang','rs',2.4,.35,.45,'#8a6a4a','bench'],['mejabulatbesar','Meja bulat besar (6 orang)','rs',1.4,1.4,.75,'#a88b65','tableround'],['lesehanpanjang','Meja lesehan panjang','rs',2.4,.7,.35,'#a88b65','table'],['tikar','Karpet / tikar lesehan','rs',3,2,.02,'#b8893f','flat'],['etalaselauk','Etalase lauk (prasmanan / warteg)','rs',1.6,.7,1.2,'#cfd8dc','glass'],['prasmanan','Meja prasmanan / buffet','rs',2,.7,.85,'#e8e4dc','box'],['counterbarista','Counter barista','rs',2,.7,1.05,'#3b3b39','kitchen'],['mesinkopi','Mesin kopi','rs',.5,.45,.45,'#2b2b2b','box',1.05],['komporresto','Kompor restoran (tungku besar)','rs',1.2,.7,.8,'#9a9a94','kitchen'],['mejastainless','Meja stainless dapur','rs',1.5,.7,.85,'#c8ccd0','table'],['chiller','Chiller / kulkas display','rs',1.2,.7,2,'#dfe6ea','glass'],['wastafelcuci','Wastafel cuci tangan','rs',.5,.4,.85,'#f4f4f2','sink'],['kasirresto','Meja kasir resto','rs',1.4,.6,1.05,'#a88b65','box'],['papanmenu','Papan menu','rs',1.2,.05,.8,'#2b2b2b','art',1.6],['payung','Payung meja outdoor','rs',2.2,2.2,2.4,'#b85c4a','umbrella'],
 ].map(a=>({k:a[0],n:a[1],g:G[a[2]],w:a[3],d:a[4],h:a[5],c:a[6],s:a[7],z:a[8]||0,l:a[9]||''}));
@@ -295,16 +299,17 @@ const isPoint=it=>catOf(it.k).s==='point';
 const STAIRS=['tangga','tanggaL','tanggaU','tanggaputar','tanggamelayang'];
 
 /* ---------- state ---------- */
-const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,all:true},walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true},recent:[],clip:null,bg:null};
+const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,all:true},walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true,roofs:true},recent:[],clip:null,bg:null};
 try{S.recent=JSON.parse(localStorage.getItem('rancang-rumah-recent'))||[]}catch(e){}
+S.roofType='pelana';S.roofColor='#a8492f';S.roofOver=.6;
 S.autoWalls=false;try{S.autoWalls=localStorage.getItem('rr-autowalls')==='1'}catch(e){}
 S.r3.real=true;S.r3.time='siang';try{const r3=JSON.parse(localStorage.getItem('rr-r3'));if(r3){S.r3.real=r3.real!==false;if(r3.time)S.r3.time=r3.time}}catch(e){}
 let P;
-const newFloor=(name,h=3)=>({id:uid(),name,h,elev:null,walls:[],rooms:[],openings:[],items:[],notes:[],dims:[]});
+const newFloor=(name,h=3)=>({id:uid(),name,h,elev:null,walls:[],rooms:[],openings:[],items:[],notes:[],dims:[],roofs:[]});
 const F=()=>P.floors[P.cur];
 function fixGround(p){const f=p.floors[0];if(f&&(f.elev!=null||f.mez)){f.elev=null;delete f.mez;if(/^mezanin/i.test(f.name))f.name='Lantai 1';return true}return false}
 function normalize(p){p.floors=(p.floors||[]).filter(Boolean);if(!p.floors.length)p.floors=[newFloor('Lantai 1')];
-  p.floors.forEach(f=>{for(const k of ['walls','rooms','openings','items','notes','dims'])f[k]=Array.isArray(f[k])?f[k]:[];if(f.elev===undefined)f.elev=null;if(!(f.h>0))f.h=3});
+  p.floors.forEach(f=>{for(const k of ['walls','rooms','openings','items','notes','dims','roofs'])f[k]=Array.isArray(f[k])?f[k]:[];if(f.elev===undefined)f.elev=null;if(!(f.h>0))f.h=3});
   fixGround(p);
   p.roof=Object.assign({type:'pelana',pitch:30,over:.6,color:'#a8492f'},p.roof||{});p.lot=Object.assign({on:false,w:10,d:15,x:0,y:0,sf:0,sb:0,ss:0},p.lot||{});p.north=+p.north||0;p.cost=Object.assign({m2:0},p.cost||{});
   if(p.wallT==null)p.wallT=.15;if(!(p.cur>=0&&p.cur<p.floors.length))p.cur=0;if(!p.name)p.name='Rumah impian saya';return p}
@@ -405,15 +410,16 @@ function hit(p){
   if(L.dims)for(const d of f.dims){if(distSeg(p,d).d<tol)return {t:'dim',id:d.id}}
   if(L.items)for(let i=f.items.length-1;i>=0;i--){const it=f.items[i];if(isPoint(it))continue;const l=itemLocal(p,it);if(Math.abs(l.x)<=it.w/2+tol*.3&&Math.abs(l.y)<=it.d/2+tol*.3)return {t:'item',id:it.id}}
   for(const w of f.walls){if(distSeg(p,w).d<w.t/2+tol)return {t:'wall',id:w.id}}
+  if(L.roofs!==false)for(let i=f.roofs.length-1;i>=0;i--){const r=f.roofs[i],o=r.over??.5,x0=r.x-o,y0=r.y-o,x1=r.x+r.w+o,y1=r.y+r.h+o;const e=[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]];if(e.some(q=>distSeg(p,{x1:q[0],y1:q[1],x2:q[2],y2:q[3]}).d<tol*1.2)||Math.hypot(p.x-(r.x+r.w/2),p.y-(r.y+r.h/2))<16/S.scale)return {t:'roof',id:r.id}}
   const rs=f.rooms.filter(r=>rin(p.x,p.y,r)).sort((a,b)=>rarea(a)-rarea(b));if(rs[0])return {t:'room',id:rs[0].id};
   return null;
 }
 function rotHandle(it){const t=it.rot*D2R,dx=Math.sin(t),dy=-Math.cos(t),bx=S.ox+(it.x+dx*it.d/2)*S.scale,by=S.oy+(it.y+dy*it.d/2)*S.scale;return {bx,by,hx:bx+dx*26,hy:by+dy*26}}
 function handleHit(sp){const s=getSel();if(!s)return null;
   if(s.t==='item'&&!s.o.lock&&!isPoint(s.o)){const h=rotHandle(s.o);if(Math.hypot(sp.x-h.hx,sp.y-h.hy)<12)return {k:'rot'}}
-  if(s.t==='room'&&!s.o.pts){const r=s.o,cs=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];for(let i=0;i<4;i++)if(Math.hypot(sp.x-(S.ox+cs[i][0]*S.scale),sp.y-(S.oy+cs[i][1]*S.scale))<11)return {k:'corner',i}}
+  if((s.t==='room'&&!s.o.pts)||s.t==='roof'){const r=s.o,cs=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];for(let i=0;i<4;i++)if(Math.hypot(sp.x-(S.ox+cs[i][0]*S.scale),sp.y-(S.oy+cs[i][1]*S.scale))<11)return {k:'corner',i}}
   return null}
-const LISTS={note:'notes',open:'openings',item:'items',wall:'walls',room:'rooms',dim:'dims'};
+const LISTS={note:'notes',open:'openings',item:'items',wall:'walls',room:'rooms',dim:'dims',roof:'roofs'};
 function getSel(){if(!S.sel)return null;const L=F()[LISTS[S.sel.t]];const o=L&&L.find(x=>x.id===S.sel.id);return o?{t:S.sel.t,o}:null}
 function select(h){S.sel=h;renderPanel();req2()}
 function del(h){const f=F(),L=f[LISTS[h.t]];const i=L.findIndex(x=>x.id===h.id);if(i<0)return;L.splice(i,1);if(h.t==='wall')f.openings=f.openings.filter(o=>o.wall!==h.id);if(S.sel&&S.sel.id===h.id)S.sel=null}
@@ -514,6 +520,7 @@ function draw2D(c,W,H,v,o){
     if(w.id===sel){c.lineCap='round';c.strokeStyle='#ffe600';c.lineWidth=Math.max(2,w.t*s*.45);c.stroke();for(const q of [[w.x1,w.y1],[w.x2,w.y2]]){c.fillStyle='#ffe600';c.strokeStyle=C.ink;c.lineWidth=1.5;c.beginPath();c.arc(X(q[0]),Y(q[1]),6,0,7);c.fill();c.stroke()}}}
   c.lineCap='butt';
   for(const op of f.openings){const w=wallOf(f,op.wall);if(w)drawOpening(c,op,w,X,Y,s,C,op.id===sel)}
+  if(Ly('roofs'))for(const rf of f.roofs)drawRoof(c,rf,X,Y,s,C,rf.id===sel);
   // ukuran dinding & keseluruhan
   if(o.ui?S.showDim:true){c.font='500 11px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';
     for(const w of f.walls){const L=len(w);if(L*s<44)continue;const ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L,nx=-uy,ny=ux,off=w.t*s/2+9;let a=Math.atan2(uy,ux);if(a>Math.PI/2+.01||a<-Math.PI/2+.01)a+=Math.PI;
@@ -542,6 +549,7 @@ function draw2D(c,W,H,v,o){
     if(anc){const L=Math.hypot(h.x-anc.x,h.y-anc.y);tag(c,fm(L)+' m',X((h.x+anc.x)/2),Y((h.y+anc.y)/2)-16)}
     c.fillStyle=S.hoverSnap?'#ffe600':C.ink;c.strokeStyle=C.ink;c.lineWidth=1.5;c.beginPath();c.arc(X(h.x),Y(h.y),S.hoverSnap?7:4,0,7);c.fill();c.stroke()}
   if(S.drag&&S.drag.k==='room'&&S.drag.b){const a=S.drag.a,b=S.drag.b,x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),hh=Math.abs(a.y-b.y);c.fillStyle='rgba(255,230,0,.25)';c.fillRect(X(x),Y(y),w*s,hh*s);c.strokeStyle=C.ink;c.setLineDash([6,4]);c.lineWidth=2;c.strokeRect(X(x),Y(y),w*s,hh*s);c.setLineDash([]);tag(c,fm(w)+' × '+fm(hh)+' m · '+fm(w*hh,1)+' m²',X(x+w/2),Y(y+hh/2))}
+  if(S.drag&&S.drag.k==='roofnew'&&S.drag.b){const a=S.drag.a,b=S.drag.b,x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),hh=Math.abs(a.y-b.y);drawRoof(c,{type:S.roofType,x,y,w,h:hh,over:S.roofOver,color:'#a8492f'},X,Y,s,C,true);tag(c,'Atap '+fm(w)+' × '+fm(hh)+' m',X(x+w/2),Y(y+hh/2)+22)}
   if(S.drag&&S.drag.k==='corner'){const r=S.drag.o;tag(c,fm(r.w)+' × '+fm(r.h)+' m',X(r.x+r.w/2),Y(r.y+r.h/2)+26)}
   if((S.tool==='door'||S.tool==='window')&&h){const tgt=wallTarget(h,S.tool==='door'?S.doorType:S.winType);if(tgt)drawOpening(c,tgt.op,tgt.w,X,Y,s,C,true,.6)}
   if(S.tool==='furn'&&h&&!S.drag){const k=catOf(S.place),st=S.step,x=Math.round(h.x/st)*st,y=Math.round(h.y/st)*st;c.globalAlpha=.55;const it={...k,x,y,rot:0};if(k.s==='point')drawPoint(c,it,X(x),Y(y),C,false);else drawItem(c,it,X(x),Y(y),s,C,false);c.globalAlpha=1}
@@ -553,6 +561,19 @@ function thumbOf(p){try{const f=p.floors[0];let bb=bbox(f,false);if(p.lot&&p.lot
   for(const r of f.rooms){if(r.floor==='void')continue;pathPts(c,rpts(r),X,Y);c.fillStyle=r.col||(FLOORS[r.floor]||FLOORS.keramik).c;c.fill()}
   c.strokeStyle='#1b1b1a';c.lineCap='square';for(const w of f.walls){c.lineWidth=Math.max(1.2,w.t*s);c.beginPath();c.moveTo(X(w.x1),Y(w.y1));c.lineTo(X(w.x2),Y(w.y2));c.stroke()}
   return cv.toDataURL('image/jpeg',.72)}catch(e){return ''}}
+function drawRoof(c,rf,X,Y,s,C,hl){const o=rf.over??.5,x0=rf.x-o,y0=rf.y-o,x1=rf.x+rf.w+o,y1=rf.y+rf.h+o,col=hl?'#d4a800':(rf.color||'#a8492f');let alongX=rf.w>=rf.h;if(rf.dir)alongX=!alongX;
+  c.save();c.strokeStyle=col;c.lineWidth=hl?2.5:1.6;c.setLineDash([9,4]);c.strokeRect(X(x0),Y(y0),(x1-x0)*s,(y1-y0)*s);c.setLineDash([]);c.lineWidth=1.2;c.globalAlpha=.85;
+  const L=(a,b,c2,d)=>{c.beginPath();c.moveTo(X(a),Y(b));c.lineTo(X(c2),Y(d));c.stroke()};const cx=(x0+x1)/2,cy=(y0+y1)/2,hv=alongX?(y1-y0)/2:(x1-x0)/2,hu=alongX?(x1-x0)/2:(y1-y0)/2;
+  const P2=(u,v)=>alongX?[cx+u,cy+v]:[cx+v,cy+u];const LL=(a,b)=>{const p1=P2(...a),p2=P2(...b);L(p1[0],p1[1],p2[0],p2[1])};
+  const t=rf.type;
+  if(t==='pelana'){LL([-hu,0],[hu,0])}
+  else if(t==='perisai'||t==='joglo'){const hh=Math.min(hv,hu);LL([-hu+hh,0],[hu-hh,0]);for(const sx of [-1,1])for(const sv of [-1,1])LL([sx*hu,sv*hv],[sx*(hu-hh),0]);if(t==='joglo'){const i=hv*.55;c.setLineDash([3,3]);c.strokeRect(...(()=>{const a=P2(-hu+i,-hv+i),b=P2(hu-i,hv-i);return [X(Math.min(a[0],b[0])),Y(Math.min(a[1],b[1])),Math.abs(b[0]-a[0])*s,Math.abs(b[1]-a[1])*s]})());c.setLineDash([])}}
+  else if(t==='kupu'){c.setLineDash([6,3]);LL([-hu,0],[hu,0]);c.setLineDash([])}
+  else if(t==='dak'){c.save();c.beginPath();c.rect(X(x0),Y(y0),(x1-x0)*s,(y1-y0)*s);c.clip();c.globalAlpha=.35;for(let k=-(y1-y0)*s;k<(x1-x0)*s;k+=14){c.beginPath();c.moveTo(X(x0)+k,Y(y1));c.lineTo(X(x0)+k+(y1-y0)*s,Y(y0));c.stroke()}c.restore()}
+  if(t==='miring'||t==='kanopi'||t==='kupu'){const dirs=t==='kupu'?[-1,1]:[rf.flip?-1:1];for(const sd of dirs){const a=P2(0,-sd*hv*.6),b=P2(0,sd*hv*(t==='kupu'?.15:.6));c.lineWidth=1.6;L(a[0],a[1],b[0],b[1]);const ang=Math.atan2(Y(b[1])-Y(a[1]),X(b[0])-X(a[0]));c.beginPath();c.moveTo(X(b[0]),Y(b[1]));c.lineTo(X(b[0])-9*Math.cos(ang-.45),Y(b[1])-9*Math.sin(ang-.45));c.moveTo(X(b[0]),Y(b[1]));c.lineTo(X(b[0])-9*Math.cos(ang+.45),Y(b[1])-9*Math.sin(ang+.45));c.stroke()}}
+  c.globalAlpha=1;c.font='600 11px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';const lab='Atap '+(RT2[t]?RT2[t].n.split(' (')[0].toLowerCase():'');const tw=c.measureText(lab).width;c.fillStyle=C.canvas;c.globalAlpha=.85;c.fillRect(X(cx)-tw/2-4,Y(cy)-8,tw+8,16);c.globalAlpha=1;c.fillStyle=col;c.fillText(lab,X(cx),Y(cy));
+  if(hl)for(const [x,y] of [[rf.x,rf.y],[rf.x+rf.w,rf.y],[rf.x+rf.w,rf.y+rf.h],[rf.x,rf.y+rf.h]]){c.fillStyle='#ffe600';c.strokeStyle=C.ink;c.lineWidth=1.5;c.fillRect(X(x)-5,Y(y)-5,10,10);c.strokeRect(X(x)-5,Y(y)-5,10,10)}
+  c.restore()}
 function anchor(){if(S.tool==='wall')return S.chain;if(S.tool==='dim')return S.dimA;if(S.tool==='room'&&S.poly){const l=S.poly[S.poly.length-1];return {x:l[0],y:l[1]}}return null}
 function north(c,x,y,deg,C){c.save();c.translate(x,y);c.rotate(deg*D2R);c.lineWidth=1.5;c.strokeStyle=C.ink;c.fillStyle=C.canvas;c.beginPath();c.arc(0,0,17,0,7);c.fill();c.stroke();c.fillStyle=C.ink;c.beginPath();c.moveTo(0,-14);c.lineTo(6,7);c.lineTo(0,3);c.lineTo(-6,7);c.closePath();c.fill();c.restore();c.fillStyle=C.ink;c.font='700 11px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('U',x+Math.sin(deg*D2R)*28,y-Math.cos(deg*D2R)*28)}
 function tag(c,t,x,y){c.font='700 12px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(t).width;c.fillStyle='#111';c.beginPath();c.roundRect?c.roundRect(x-tw/2-7,y-11,tw+14,22,6):c.rect(x-tw/2-7,y-11,tw+14,22);c.fill();c.fillStyle='#ffe600';c.fillText(t,x,y+.5)}
@@ -584,8 +605,8 @@ function drawItem(c,it,cx,cy,s,C,hl){
   const w=it.w*s,d=it.d*s,sh=catOf(it.k).s,round=ROUND.includes(sh),el=(it.z||0)>.3,LA={sofal:.9,kitchenL:.6,stairsL:1}[sh],ga=c.globalAlpha;
   c.save();c.translate(cx,cy);c.rotate(it.rot*D2R);if(it.mir)c.scale(-1,1);c.lineWidth=1;c.strokeStyle=C.ink;
   const shapePath=()=>{c.beginPath();if(round)c.ellipse(0,0,w/2,d/2,0,0,7);else if(LA){const a=Math.min(LA*s,w,d);c.moveTo(-w/2,-d/2);c.lineTo(w/2,-d/2);c.lineTo(w/2,-d/2+a);c.lineTo(-w/2+a,-d/2+a);c.lineTo(-w/2+a,d/2);c.lineTo(-w/2,d/2);c.closePath()}else c.rect(-w/2,-d/2,w,d)};
-  c.fillStyle=it.c;c.globalAlpha=ga*(sh==='flat'||sh==='prayer'||sh==='flatround'||sh==='pool'?.45:.7);shapePath();c.fill();c.globalAlpha=ga;
-  if(el)c.setLineDash([4,3]);shapePath();c.stroke();c.setLineDash([]);
+  c.fillStyle=it.c;c.globalAlpha=ga*(sh==='parkline'||sh==='arrow'?0:sh==='flat'||sh==='prayer'||sh==='flatround'||sh==='pool'?.45:.7);shapePath();c.fill();c.globalAlpha=ga;
+  if(el)c.setLineDash([4,3]);if(sh!=='parkline'&&sh!=='arrow'&&sh!=='car'){shapePath();c.stroke()}c.setLineDash([]);
   const L=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
   const pad=Math.min(w,d)*.1;c.globalAlpha=ga*.8;
   switch(sh){
@@ -622,8 +643,11 @@ function drawItem(c,it,cx,cy,s,C,hl){
     case 'ramp':c.lineWidth=1.6;L(0,d/2-.2*s,0,-d/2+.2*s);L(0,-d/2+.2*s,-.15*s,-d/2+.4*s);L(0,-d/2+.2*s,.15*s,-d/2+.4*s);break;
     case 'column':c.fillStyle=C.wall;c.globalAlpha=ga*.6;c.fillRect(-w/2,-d/2,w,d);c.globalAlpha=ga;L(-w/2,-d/2,w/2,d/2);L(-w/2,d/2,w/2,-d/2);break;
     case 'swing':L(-w/2,0,w/2,0);c.strokeRect(-.25*s,-.15*s,.5*s,.3*s);break;
-    case 'car':L(-w/2+.15*s,-d/2+1.2*s,w/2-.15*s,-d/2+1.2*s);L(-w/2+.15*s,d/2-.9*s,w/2-.15*s,d/2-.9*s);break;
-    case 'moto':L(0,-d/2,0,d/2);L(-w/2,-d/2+.35*s,w/2,-d/2+.35*s);break;
+    case 'car':{const v=catOf(it.k).l,rr=Math.min(w,d)*.18;c.beginPath();c.roundRect?c.roundRect(-w/2,-d/2,w,d,rr):c.rect(-w/2,-d/2,w,d);c.stroke();c.fillStyle='#2c3e50';c.globalAlpha=ga*.55;const cab=({city:[.3,.82],sedan:[.3,.72],mpv:[.27,.88],suv:[.27,.88],van:[.12,.95],pickup:[.25,.52],truck:[.03,.25]})[v]||[.3,.75];const y0=-d/2+d*cab[0],y1=-d/2+d*cab[1];c.fillRect(-w/2+.12*s,y0,w-.24*s,.35*s);c.fillRect(-w/2+.12*s,y1-.25*s,w-.24*s,.25*s);c.globalAlpha=ga;c.strokeRect(-w/2+.12*s,y0,w-.24*s,y1-y0);if(v==='pickup'||v==='truck')c.strokeRect(-w/2+.08*s,y1+.1*s,w-.16*s,d/2-y1-.2*s);c.fillStyle='#222';for(const sy of [-1,1])for(const sx of [-1,1])c.fillRect(sx*w/2-(sx>0?.06*s:-.0*s)-.03*s,sy*(d/2-d*.2)-.3*s,.09*s,.6*s);break}
+    case 'moto':{L(0,-d/2,0,d/2);c.lineWidth=2;L(-w/2,-d/2+.38*s,w/2,-d/2+.38*s);c.lineWidth=1;c.fillStyle='#222';c.globalAlpha=ga*.7;c.fillRect(-.06*s,-d/2,.12*s,.55*s);c.fillRect(-.06*s,d/2-.55*s,.12*s,.55*s);c.globalAlpha=ga;if(catOf(it.k).l!=='bike')c.strokeRect(-.14*s,-.1*s,.28*s,.6*s);break}
+    case 'parkline':{c.strokeStyle=C.dark?'#ffffff':'#555555';c.lineWidth=2;L(-w/2,-d/2,-w/2,d/2);L(w/2,-d/2,w/2,d/2);L(-w/2,d/2,w/2,d/2);c.fillStyle=c.strokeStyle;c.font=`700 ${Math.max(10,Math.min(w,d)*.35)}px "Hanken Grotesk",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('P',0,0);break}
+    case 'bump':for(let k=0;k<6;k++){c.fillStyle=k%2?'#222':'#f2c230';c.fillRect(-w/2+w*k/6,-d/2,w/6,d)}break;
+    case 'arrow':{c.strokeStyle=C.dark?'#ffffff':'#555555';c.lineWidth=2;L(0,d/2,0,-d/2+.2*s);L(0,-d/2,-w/2,-d/2+.5*s);L(0,-d/2,w/2,-d/2+.5*s);break}
     case 'prayer':c.beginPath();c.arc(0,-d/2+w/2,w*.32,Math.PI,0);c.stroke();break;
     case 'ac':case 'sign':case 'rail':case 'art':case 'mirror':case 'curtain':L(-w/2,0,w/2,0);break;
     case 'beanbag':case 'rock':break;
@@ -668,6 +692,7 @@ c2.addEventListener('pointerdown',e=>{
   if(e.button===1||e.button===2||S.tool==='pan'||spaceDown){if(e.button===2&&(S.chain||S.poly||S.dimA)){S.chain=null;S.poly=null;S.dimA=null;S.down=null;hint();req2();return}startPan(sp);return}
   if(S.tool==='select'){const hh=handleHit(sp);if(hh){startHandle(hh,p);return}const h=hit(p);if(h){if(!S.sel||S.sel.id!==h.id)select(h);startMove(h,p)}else{if(S.sel)select(null);startPan(sp)}}
   else if(S.tool==='room'&&S.roomMode==='rect'){S.drag={k:'room',a:snapPt(p)}}
+  else if(S.tool==='roof'){S.drag={k:'roofnew',a:snapPt(p)}}
   else if(S.tool==='erase'){const h=hit(p);if(h){del(h);commit()}}
   else{startPan(sp);S.drag.click=true;c2.classList.remove('pan')}
 });
@@ -693,11 +718,11 @@ c2.addEventListener('dblclick',()=>{if(S.tool==='wall'){S.chain=null;hint();req2
 c2.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
 
 function startPan(sp){S.drag={k:'pan',sx:sp.x,sy:sp.y,ox:S.ox,oy:S.oy};c2.classList.add('pan')}
-function startHandle(hh,p){const s=getSel();if(hh.k==='rot')S.drag={k:'rot',o:s.o,before:snap()};else S.drag={k:'corner',o:s.o,i:hh.i,orig:{...s.o},pts:boundaryPts(F(),s.o),before:snap()}}
+function startHandle(hh,p){const s=getSel();if(hh.k==='rot')S.drag={k:'rot',o:s.o,before:snap()};else S.drag={k:'corner',o:s.o,i:hh.i,orig:{...s.o},pts:s.t==='room'?boundaryPts(F(),s.o):[],before:snap()}}
 function startMove(h,p){
   const f=F(),o=f[LISTS[h.t]].find(x=>x.id===h.id);if(o.lock){S.drag=null;return}
   const D={k:'move',t:h.t,o,start:p,before:snap()};
-  if(h.t==='item'||h.t==='note')D.orig={x:o.x,y:o.y};
+  if(h.t==='item'||h.t==='note'||h.t==='roof')D.orig={x:o.x,y:o.y};
   if(h.t==='dim')D.orig={...o};
   if(h.t==='wall'){const tol=10/S.scale;const e=Math.hypot(p.x-o.x1,p.y-o.y1)<tol?1:Math.hypot(p.x-o.x2,p.y-o.y2)<tol?2:0;D.end=e;D.orig={x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2};D.c1=coinc(f,o.x1,o.y1,o);D.c2=coinc(f,o.x2,o.y2,o)}
   if(h.t==='room'){D.orig=JSON.parse(JSON.stringify(o));D.pts=boundaryPts(f,o);D.items=f.items.filter(i=>rin(i.x,i.y,o)).map(i=>[i,i.x,i.y]);D.notes=f.notes.filter(n=>rin(n.x,n.y,o)).map(n=>[n,n.x,n.y])}
@@ -706,12 +731,12 @@ function startMove(h,p){
 function dragMove(p,sp,e){
   const D=S.drag,st=S.step;
   if(D.k==='pan'){S.ox=D.ox+sp.x-D.sx;S.oy=D.oy+sp.y-D.sy;return}
-  if(D.k==='room'){D.b=snapPt(p);return}
+  if(D.k==='room'||D.k==='roofnew'){D.b=snapPt(p);return}
   if(!S.down||!S.down.moved)return;
   if(D.k==='rot'){const o=D.o;let a=Math.atan2(p.y-o.y,p.x-o.x)/D2R+90;if(!e.shiftKey)a=Math.round(a/15)*15;o.rot=((Math.round(a)%360)+360)%360;return}
   if(D.k==='corner'){const r=D.orig,cs=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]],fx=cs[(D.i+2)%4],q=snapPt(p);const n={x:Math.min(q.x,fx[0]),y:Math.min(q.y,fx[1]),w:Math.max(.3,Math.abs(q.x-fx[0])),h:Math.max(.3,Math.abs(q.y-fx[1]))};mapPts(D.pts,r,n);Object.assign(D.o,n);return}
   const dx=Math.round((p.x-D.start.x)/st)*st,dy=Math.round((p.y-D.start.y)/st)*st,o=D.o;
-  if(D.t==='item'||D.t==='note'){o.x=+(D.orig.x+dx).toFixed(3);o.y=+(D.orig.y+dy).toFixed(3)}
+  if(D.t==='item'||D.t==='note'||D.t==='roof'){o.x=+(D.orig.x+dx).toFixed(3);o.y=+(D.orig.y+dy).toFixed(3)}
   else if(D.t==='dim'){const O=D.orig;o.x1=O.x1+dx;o.y1=O.y1+dy;o.x2=O.x2+dx;o.y2=O.y2+dy}
   else if(D.t==='wall'){
     if(D.end){let q=snapPt(p,false,[o,...(D.end===1?D.c1:D.c2).map(a=>a[0])]);const other=D.end===1?{x:o.x2,y:o.y2}:{x:o.x1,y:o.y1};if(!q.snap&&!e.shiftKey)q=ortho(other,q);for(const [w2,e2] of (D.end===1?D.c1:D.c2))setEnd(w2,e2,q.x,q.y);setEnd(o,D.end,q.x,q.y)}
@@ -726,6 +751,8 @@ function endDrag(p){
       if(S.autoWalls&&S.roomFloor!=='void'){addWall(f,x,y,x+w,y,'dinding');addWall(f,x+w,y,x+w,y+h,'dinding');addWall(f,x+w,y+h,x,y+h,'dinding');addWall(f,x,y+h,x,y,'dinding')}
       S.sel={t:'room',id:r.id};commit();focusName();roomMadeToast(r)}
     return}
+  if(D.k==='roofnew'){const a=D.a,b=D.b||D.a,x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y);if(w<.5||h<.5){toast('Seret kotak lebih besar di area yang ingin diberi atap.');return}
+    const f=F(),rf={id:uid(),type:S.roofType,x,y,w,h,pitch:RT2[S.roofType].p,over:S.roofType==='dak'?.1:S.roofOver,z:+f.h.toFixed(2),color:S.roofType==='dak'?'#cfcfca':S.roofColor,parapet:true,posts:S.roofType==='kanopi'};f.roofs.push(rf);S.sel={t:'roof',id:rf.id};S.r3.roof=true;commit();toast('Atap dibuat. Lihat hasilnya di Tampilan 3D.','Lihat 3D',()=>setView('3d'));return}
   if(D.k==='move'||D.k==='rot'||D.k==='corner'){if(snap()!==D.before)commit();else renderPanel()}
 }
 function roomMadeToast(r){if(S.autoWalls||r.floor==='void')return;toast('Ruangan dibuat tanpa dinding (hanya garis penanda).','Beri dinding semua sisi',()=>{const f=F();for(const sg of roomSides(r))addWall(f,sg.x1,sg.y1,sg.x2,sg.y2,'dinding');commit();toast('Dinding dibuat di semua sisi')})}
@@ -748,7 +775,7 @@ function clickTool(p,e){
 }
 
 /* ---------- alat & keyboard ---------- */
-const HINTS={select:'Klik benda untuk memilih, seret untuk memindah. Seret pegangan kuning untuk memutar perabot atau mengubah ukuran ruangan. Seret area kosong untuk menggeser denah.',pan:'Seret untuk menggeser denah. Gulir atau cubit untuk zoom.',wall:'Klik titik awal, lalu klik titik-titik berikutnya. Klik dua kali, Esc atau Selesai untuk berhenti. Tahan Shift untuk sudut bebas.',room:'Seret untuk membuat ruangan persegi (garis penanda + jenis lantai). Dinding bisa ditambah per sisi setelahnya, lewat panel ruangan.',roompoly:'Klik sudut-sudut ruangan satu per satu. Klik titik pertama, klik dua kali atau Selesai untuk menutup.',door:'Klik pada dinding untuk memasang pintu. Pintu membuka ke sisi yang kamu klik.',window:'Klik pada dinding untuk memasang jendela.',furn:'Pilih perabot di panel, lalu klik di denah untuk menaruhnya.',dim:'Klik dua titik untuk membuat garis ukur bagi tukang. Tahan Shift untuk sudut bebas.',note:'Klik di denah untuk menaruh catatan untuk tukang.',erase:'Klik benda yang ingin dihapus.'};
+const HINTS={select:'Klik benda untuk memilih, seret untuk memindah. Seret pegangan kuning untuk memutar perabot atau mengubah ukuran ruangan. Seret area kosong untuk menggeser denah.',pan:'Seret untuk menggeser denah. Gulir atau cubit untuk zoom.',wall:'Klik titik awal, lalu klik titik-titik berikutnya. Klik dua kali, Esc atau Selesai untuk berhenti. Tahan Shift untuk sudut bebas.',room:'Seret untuk membuat ruangan persegi (garis penanda + jenis lantai). Dinding bisa ditambah per sisi setelahnya, lewat panel ruangan.',roompoly:'Klik sudut-sudut ruangan satu per satu. Klik titik pertama, klik dua kali atau Selesai untuk menutup.',door:'Klik pada dinding untuk memasang pintu. Pintu membuka ke sisi yang kamu klik.',window:'Klik pada dinding untuk memasang jendela.',furn:'Pilih perabot di panel, lalu klik di denah untuk menaruhnya.',roof:'Pilih jenis atap di panel, lalu seret kotak di area yang ingin diberi atap (biasanya dari sudut dinding ke sudut dinding). Overstek/tritisan ditambahkan otomatis.',dim:'Klik dua titik untuk membuat garis ukur bagi tukang. Tahan Shift untuk sudut bebas.',note:'Klik di denah untuk menaruh catatan untuk tukang.',erase:'Klik benda yang ingin dihapus.'};
 function hint(){$('#hintp').textContent=HINTS[S.tool==='room'&&S.roomMode==='poly'?'roompoly':S.tool];$('#endchain').hidden=!((S.tool==='wall'&&S.chain)||(S.tool==='room'&&S.poly))}
 function setTool(t){S.tool=t;S.chain=null;S.poly=null;S.dimA=null;S.drag=null;if(t!=='select')S.sel=null;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));c2.className=t==='select'?'sel':t==='pan'?'pan':'';hint();renderPanel();req2();if(S.view!=='2d')setView('2d')}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
@@ -770,7 +797,7 @@ document.addEventListener('keydown',e=>{
   if(k==='delete'||k==='backspace'){if(S.sel){del(S.sel);commit()}return}
   if(k.startsWith('arrow')&&S.sel){const s=getSel();if(s&&['item','note','dim'].includes(s.t)&&!s.o.lock){e.preventDefault();const st=S.step*(e.shiftKey?10:1),dx=k==='arrowleft'?-st:k==='arrowright'?st:0,dy=k==='arrowup'?-st:k==='arrowdown'?st:0;if(s.t==='dim'){s.o.x1+=dx;s.o.x2+=dx;s.o.y1+=dy;s.o.y2+=dy}else{s.o.x=+(s.o.x+dx).toFixed(3);s.o.y=+(s.o.y+dy).toFixed(3)}commit()}return}
   if(k==='t'&&S.sel&&S.sel.t==='item'){act(e.shiftKey?'rot15':'rot');return}
-  const map={v:'select',h:'pan',d:'wall',r:'room',p:'door',j:'window',f:'furn',u:'dim',c:'note',e:'erase'};if(map[k])setTool(map[k]);
+  const map={v:'select',h:'pan',d:'wall',r:'room',a:'roof',p:'door',j:'window',f:'furn',u:'dim',c:'note',e:'erase'};if(map[k])setTool(map[k]);
 });
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false;keys.delete(e.key.toLowerCase())});
 window.addEventListener('blur',()=>keys.clear());
@@ -803,6 +830,7 @@ function renderPanel(){
     else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):0;h+=`<h3>${esc(OT[o.type].n)}</h3><label class="fld w"><span>Jenis</span>${sel_('type',OT,o.type)}</label>${num('Lebar','w',o.w,'cm')}${num('Tinggi','h',o.h,'cm')}${num('Tinggi dari lantai','sill',o.sill||0,'cm')}${num('Jarak dari ujung dinding','pos',o.t*L-o.w/2,'m')}<h4>Ukuran cepat (lebar × tinggi)</h4><div class="btns">${(OT[o.type].g==='d'?[['70×200 WC',.7,2],['80×210 kamar',.8,2.1],['90×210 utama',.9,2.1],['140×210 ganda',1.4,2.1],['300×300 rolling',3,3]]:[['60×100',.6,1],['80×120',.8,1.2],['120×120',1.2,1.2],['150×150',1.5,1.5],['200×200 kaca',2,2]]).map(([n,w,h])=>`<button data-a="osz" data-v="${w}x${h}">${n}</button>`).join('')}</div><h4>Warna kusen / daun</h4>${swc(OPC,o.c||'#7a5a3c','oc','c')}<div class="btns"><button data-a="flip">Balik arah buka</button>${o.type==='pintu'||o.type==='wc'?'<button data-a="hinge">Pindah engsel</button>':''}<button data-a="dup">Duplikat</button><button data-a="del" class="dan">Hapus</button></div>`}
     else if(s.t==='item'){const c=catOf(o.k),pt=isPoint(o);h+=`<h3>${esc(o.n)}</h3><p>${esc(c.g)}${o.lock?' · terkunci':''}</p><label class="fld w"><span>Nama</span><input type="text" data-f="n" data-live="1" value="${esc(o.n)}"></label>`+(STAIRS.includes(o.k)?`<label class="fld w"><span>Model tangga</span><select data-f="model">${STAIRS.map(k=>`<option value="${k}" ${k===o.k?'selected':''}>${esc(catOf(k).n)}</option>`).join('')}</select></label><div class="btns" style="margin:0 0 6px"><button data-a="stairh">Samakan tinggi dengan lantai</button><button data-a="mir">Balik arah kiri–kanan</button></div><p>Panah di denah menunjukkan arah naik.</p>`:'')+(pt?'':num('Lebar','w',o.w,'cm')+num('Dalam / panjang','d',o.d,'cm'))+num('Tinggi','h',o.h,'cm')+num('Tinggi dari lantai','z',o.z||0,'cm')+(pt?'':num('Putar','rot',o.rot,'deg',1,-360))+`<label class="chk"><input type="checkbox" data-f="lock" ${o.lock?'checked':''}>Kunci posisi</label><h4>Warna</h4>${swc(ITEMC.map(c=>[c,c]),o.c,'ic','c')}${num('Harga (perkiraan)','price',o.price||0,'rp')}<label class="fld w"><span>Keterangan (merek, bahan, ukuran khusus)</span><input type="text" data-f="ket" data-live="1" value="${esc(o.ket||'')}"></label><div class="btns">${pt?'':'<button data-a="rot">Putar 90°</button><button data-a="snapwall">Tempel ke dinding</button>'+(STAIRS.includes(o.k)?'':'<button data-a="mir">Cerminkan</button>')}<button data-a="dup">Duplikat</button><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
     else if(s.t==='note'){const i=F().notes.indexOf(o)+1;h+=`<h3>Catatan ${i}</h3><p>Tulis permintaanmu untuk tukang atau dekorator. Semua catatan muncul di Ringkasan dan PDF.</p><textarea data-f="text" data-live="1" placeholder="Contoh: dinding ini diberi aksen batu alam">${esc(o.text)}</textarea><div class="btns"><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus catatan</button></div>`}
+    else if(s.t==='roof'){const t=o.type,area=(o.w+2*(o.over??.5))*(o.h+2*(o.over??.5)),slope=t==='dak'?area:area/Math.cos((o.pitch||0)*D2R);h+=`<h3>Atap</h3><label class="fld w"><span>Jenis atap</span>${sel_('type',RT2,t)}</label>${num('Lebar (kiri–kanan)','w',o.w,'m')}${num('Panjang (atas–bawah)','h',o.h,'m')}${t==='dak'?'':num('Kemiringan','pitch',o.pitch,'deg',1,0)}${num('Overstek / tritisan','over',o.over??.5,'m',.05,0)}${num('Tinggi dari lantai','z',o.z??F().h,'m',.05,0)}<p>Tinggi dari lantai biasanya sama dengan tinggi dinding (${fm(F().h)} m).</p><div class="kv"><span>Luas atap ${t==='dak'?'(datar)':'(miring)'}</span><b>±${fm(slope,1)} m²</b></div>${t==='dak'?`<label class="chk"><input type="checkbox" data-f="parapet" ${o.parapet!==false?'checked':''}>Pagar tembok (parapet) di tepi dak</label>`:''}${t==='kanopi'?`<label class="chk"><input type="checkbox" data-f="posts" ${o.posts?'checked':''}>Pakai tiang penyangga</label>`:''}<h4>Warna</h4>${swc(t==='dak'?[['Beton','#cfcfca'],['Abu tua','#8f8f8a'],['Putih','#f3f1ec']]:ROOFC,o.color,'roofobjc','color')}<div class="btns">${['pelana','perisai','miring','kupu','joglo','kanopi'].includes(t)?'<button data-a="roofdir">Putar arah atap</button>':''}${t==='miring'||t==='kanopi'?'<button data-a="roofflip">Balik arah miring</button>':''}<button data-a="roofwalls">Pas ke dinding di bawahnya</button><button data-a="dup">Duplikat</button><button data-a="del" class="dan">Hapus atap</button></div><p>Seret garis atap untuk memindah, kotak kuning di sudut untuk mengubah ukuran.</p>`}
     else if(s.t==='dim'){h+=`<h3>Garis ukur</h3><div class="kv"><span>Panjang</span><b>${fm(len(o))} m</b></div><p>Seret untuk memindah. Panah keyboard menggeser sedikit demi sedikit.</p><div class="btns"><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
   }else if(S.tool==='furn'){const q=S.q.trim().toLowerCase(),list=CAT.filter(c=>q?(c.n+' '+c.g).toLowerCase().includes(q):(!S.cg||c.g===S.cg)),groups={};list.forEach(c=>(groups[c.g]=groups[c.g]||[]).push(c));
     h+=`<div class="cat"><h3>Katalog perabot</h3><p>${CAT.length} benda. Pilih, lalu klik di denah. Ukuran, warna, harga dan keterangan bisa diubah setelah ditaruh.</p><input type="search" id="catq" placeholder="Cari: kasur, AC, stop kontak…" value="${esc(S.q)}"><div class="chips"><button data-a="cg" data-v="" class="${!S.cg?'on':''}">Semua</button>${Object.values(G).map(g=>`<button data-a="cg" data-v="${esc(g)}" class="${S.cg===g?'on':''}">${esc(g)}</button>`).join('')}</div>`;
@@ -812,6 +840,7 @@ function renderPanel(){
   else if(S.tool==='room')h+=`<h3>Alat ruangan</h3><label class="fld w"><span>Bentuk</span>${sel_('roomMode',{rect:{n:'Persegi (seret)'},poly:{n:'Bentuk bebas / L (klik sudut-sudut)'}},S.roomMode)}</label><label class="chk"><input type="checkbox" data-f="autoWalls" ${S.autoWalls?'checked':''}>Langsung buat dinding di semua sisi</label><p>Biarkan tidak dicentang untuk area tanpa tembok (parkiran, teras, taman). Dinding bisa ditambah per sisi nanti.</p><label class="fld w"><span>Lantai ruangan baru</span>${sel_('roomFloor',FLOORS,S.roomFloor)}</label><p>Untuk mezanin: pilih lantai <b>Void</b> pada area yang dibiarkan terbuka ke bawah (double height).</p>`+projHTML();
   else if(S.tool==='door')h+=`<h3>Alat pintu</h3><label class="fld w"><span>Jenis</span>${sel_('doorType',Object.fromEntries(Object.entries(OT).filter(([k,v])=>v.g==='d')),S.doorType)}</label><p>Rolling door / folding gate cocok untuk muka kios.</p>`+projHTML();
   else if(S.tool==='window')h+=`<h3>Alat jendela</h3><label class="fld w"><span>Jenis</span>${sel_('winType',Object.fromEntries(Object.entries(OT).filter(([k,v])=>v.g==='w')),S.winType)}</label>`+projHTML();
+  else if(S.tool==='roof')h+=`<h3>Alat atap</h3><p>1. Pilih jenis atap. 2. Seret kotak di area yang ingin diberi atap. Atap langsung terbentuk dan bisa dilihat di Tampilan 3D.</p><div class="cl">${Object.entries(RT2).map(([k,v])=>`<button data-a="rooftype" data-v="${k}" class="${k===S.roofType?'on':''}">${esc(v.n)}<small>${k==='dak'?'datar, bisa jadi lantai jemur':k==='kanopi'?'carport, teras, parkiran':'kemiringan '+v.p+'°'}</small></button>`).join('')}</div><h4>Warna atap baru</h4>${swc(ROOFC,S.roofColor,'rooftc')}${num('Overstek / tritisan','roofOverT',S.roofOver,'m',.05,0)}<p>Atap dipasang setinggi dinding lantai ini (${fm(F().h)} m). Tinggi, kemiringan dan arahnya bisa diubah setelah dibuat.</p>`+projHTML();
   else if(S.tool==='dim')h+=`<h3>Garis ukur</h3><p>Buat garis ukuran tambahan, misalnya jarak pagar ke dinding atau lebar carport. Garis ini ikut tercetak di denah PNG dan PDF.</p>`+projHTML();
   else h+=projHTML();
   el.innerHTML=h;const pk=(S.sel?S.sel.id:'')+'|'+S.tool;if(pk!==lastPK){el.scrollTop=0;lastPK=pk}
@@ -825,8 +854,8 @@ function projHTML(){const f=F(),ev=elevs()[P.cur],area=f.rooms.filter(r=>r.floor
   ${num('Geser batas ke kanan','lotX',l.x,'m',.1,-500)}${num('Geser batas ke bawah','lotY',l.y,'m',.1,-500)}${num('Arah utara','north',P.north,'deg',5,-360)}</details>
   <details open><summary>${esc(f.name)}</summary><label class="fld w"><span>Nama lantai</span><input type="text" data-f="fname" data-live="1" value="${esc(f.name)}"></label>${num('Tinggi dinding','fh',f.h,'m')}${num('Ketinggian dari tanah','elev',ev,'m')}<p>${P.cur===0?'Lantai dasar.':f.elev==null?'Otomatis: di atas lantai sebelumnya.':'Diatur manual, cocok untuk mezanin.'}${P.cur>0&&f.elev!=null?' <button class="btn" data-a="autoelev" style="min-height:30px;padding:3px 8px">Jadikan otomatis</button>':''}</p>
   <div class="kv"><span>Luas lantai ini</span><b>${fm(area,1)} m²</b></div><div class="kv"><span>Ruangan · dinding · perabot</span><b>${f.rooms.length} · ${f.walls.length} · ${f.items.length}</b></div>${P.floors.length>1?`<div class="btns"><button data-a="delfloor" class="dan">Hapus ${esc(f.name)}</button></div>`:''}</details>
-  <details><summary>Atap</summary><label class="fld w"><span>Jenis atap</span>${sel_('roofType',RT,R.type)}</label>${num('Kemiringan','roofPitch',R.pitch,'deg',1,5)}${num('Overstek (tritisan)','roofOver',R.over,'m',.1)}<h4>Warna atap</h4>${swc(ROOFC,R.color,'roofc','roofColor')}<p>Atap tampil di Tampilan 3D (tombol Atap).</p></details>
-  <details><summary>Tampilan & lapisan</summary>${lc('grid','Garis kotak (grid)')}${lc('items','Perabot')}${lc('points','Titik listrik & air')}${lc('dims','Garis ukur')}${lc('notes','Catatan')}${lc('lot','Batas tanah')}${lc('bg','Gambar latar')}<label class="chk"><input type="checkbox" data-f="showDim" ${S.showDim?'checked':''}>Ukuran dinding</label><label class="fld"><span>Langkah snap</span><select data-f="step">${[[.05,'5 cm'],[.1,'10 cm'],[.25,'25 cm'],[.5,'50 cm']].map(([v,n])=>`<option value="${v}" ${v===S.step?'selected':''}>${n}</option>`).join('')}</select></label></details>
+  <details><summary>Atap otomatis (seluruh bangunan)</summary><p>Lebih fleksibel: gambar atap sendiri dengan alat <b>Atap</b> di kiri. Atap otomatis ini hanya dipakai bila belum ada atap yang digambar.</p><label class="fld w"><span>Jenis atap</span>${sel_('roofType',RT,R.type)}</label>${num('Kemiringan','roofPitch',R.pitch,'deg',1,5)}${num('Overstek (tritisan)','roofOver',R.over,'m',.1)}<h4>Warna atap</h4>${swc(ROOFC,R.color,'roofc','roofColor')}<p>Atap tampil di Tampilan 3D (tombol Atap).</p></details>
+  <details><summary>Tampilan & lapisan</summary>${lc('grid','Garis kotak (grid)')}${lc('items','Perabot')}${lc('points','Titik listrik & air')}${lc('dims','Garis ukur')}${lc('notes','Catatan')}${lc('lot','Batas tanah')}${lc('roofs','Atap')}${lc('bg','Gambar latar')}<label class="chk"><input type="checkbox" data-f="showDim" ${S.showDim?'checked':''}>Ukuran dinding</label><label class="fld"><span>Langkah snap</span><select data-f="step">${[[.05,'5 cm'],[.1,'10 cm'],[.25,'25 cm'],[.5,'50 cm']].map(([v,n])=>`<option value="${v}" ${v===S.step?'selected':''}>${n}</option>`).join('')}</select></label></details>
   <details${S.bg?' open':''}><summary>Gambar latar (jiplak sketsa)</summary><p>Masukkan foto sketsa denah atau gambar dari arsitek, lalu jiplak dindingnya. Gambar hanya tersimpan di browser ini.</p><input type="file" accept="image/*" data-f="bgfile">${S.bg?num('Lebar gambar sebenarnya','bgW',S.bg.w,'m',.1,.5)+num('Geser ke kanan','bgX',S.bg.x,'m',.1,-500)+num('Geser ke bawah','bgY',S.bg.y,'m',.1,-500)+`<label class="fld w"><span>Transparansi</span><input type="range" data-f="bgOp" min="0.1" max="1" step="0.05" value="${S.bg.op}"></label><div class="btns"><button data-a="bgclear" class="dan">Hapus gambar latar</button></div>`:''}</details>
   <details open><summary>Desain</summary><p>Desain tersimpan otomatis setiap ada perubahan. Buka <b>Desain saya</b> untuk melihat, membuka atau menghapus desain lain.</p><div class="btns"><button data-a="lib" class="pri">Desain saya</button><button data-a="tpl" data-v="blank">+ Desain baru</button><button data-a="saveas">Simpan sebagai salinan</button></div><h4>Mulai dari contoh (jadi desain baru)</h4><div class="btns"><button data-a="tpl" data-v="t36">Rumah tipe 36</button><button data-a="tpl" data-v="kios">Rumah kios mezanin</button></div></details>${syncHTML()}
   <details><summary>Pintasan keyboard</summary><div class="keys"><kbd>V</kbd> pilih <kbd>D</kbd> dinding <kbd>R</kbd> ruangan <kbd>P</kbd> pintu <kbd>J</kbd> jendela <kbd>F</kbd> perabot <kbd>U</kbd> ukur <kbd>C</kbd> catatan <kbd>T</kbd> putar 90° <kbd>Shift T</kbd> putar 15° <kbd>Panah</kbd> geser <kbd>Del</kbd> hapus <kbd>Ctrl Z</kbd> batal <kbd>Ctrl C</kbd>/<kbd>Ctrl V</kbd> salin-tempel <kbd>Ctrl D</kbd> duplikat <kbd>Spasi</kbd>+seret geser denah</div></details>`}
@@ -840,7 +869,7 @@ panel.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
   let v=t.type==='checkbox'?t.checked:(t.type==='number'||t.type==='range')?conv(parseFloat(String(t.value).replace(',','.')),t.dataset.u):t.value;
   if((t.type==='number'||t.type==='range')&&!isFinite(v)){renderPanel();return}
   if(f.startsWith('lay-')){S.layers[f.slice(4)]=v;req2();return}
-  const UF={step:v=>{S.step=+v},showDim:v=>{S.showDim=v},autoWalls:v=>{S.autoWalls=v;try{localStorage.setItem('rr-autowalls',v?'1':'0')}catch(e){}},roomFloor:v=>{S.roomFloor=v},roomMode:v=>{S.roomMode=v;S.poly=null;hint()},wallKind:v=>{S.wallKind=v},doorType:v=>{S.doorType=v},winType:v=>{S.winType=v},bgW:v=>{S.bg.w=Math.max(.5,v)},bgX:v=>{S.bg.x=v},bgY:v=>{S.bg.y=v},bgOp:v=>{S.bg.op=clamp(v,.05,1)}};
+  const UF={roofOverT:v=>{S.roofOver=clamp(v,0,3)},step:v=>{S.step=+v},showDim:v=>{S.showDim=v},autoWalls:v=>{S.autoWalls=v;try{localStorage.setItem('rr-autowalls',v?'1':'0')}catch(e){}},roomFloor:v=>{S.roomFloor=v},roomMode:v=>{S.roomMode=v;S.poly=null;hint()},wallKind:v=>{S.wallKind=v},doorType:v=>{S.doorType=v},winType:v=>{S.winType=v},bgW:v=>{S.bg.w=Math.max(.5,v)},bgX:v=>{S.bg.x=v},bgY:v=>{S.bg.y=v},bgOp:v=>{S.bg.op=clamp(v,.05,1)}};
   if(UF[f]){UF[f](v);if(f.startsWith('bg'))saveBg();req2();return}
   const s=getSel();
   if(s){const o=s.o;
@@ -852,6 +881,7 @@ panel.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
       dst.rooms.push(o);dst.walls.push(...ws);dst.openings.push(...ops);dst.items.push(...its);dst.notes.push(...nts);P.cur=ti;S.sel={t:'room',id:o.id};commit();toastUndo(o.name+' dipindahkan ke '+dst.name+'.');return}
     else if(s.t==='room'){if(!o.pts&&['w','h'].includes(f)){const n={x:o.x,y:o.y,w:Math.max(.3,v),h:o.h,[f]:Math.max(.3,v)};mapPts(boundaryPts(F(),o),o,n);Object.assign(o,n)}else if(f==='floor'){o.floor=v;delete o.col}else o[f]=v}
     else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):10;if(f==='type'){const d=OT[v];o.type=v;o.w=Math.min(d.w,L-.1);o.h=d.h;o.sill=d.sill}else if(f==='pos')o.t=clamp(v+o.w/2,o.w/2,L-o.w/2)/L;else if(f==='w'){o.w=clamp(v,.2,L-.05);o.t=clamp(o.t*L,o.w/2,L-o.w/2)/L}else if(f==='c')o.c=v;else o[f]=Math.max(0,v)}
+    else if(s.t==='roof'){if(f==='type'){o.type=v;o.pitch=RT2[v].p;if(v==='dak'){o.over=Math.min(o.over??.5,.1);o.color='#cfcfca'}else if(o.color==='#cfcfca')o.color='#a8492f';if(v==='kanopi'&&o.posts===undefined)o.posts=true}else if(['w','h'].includes(f))o[f]=Math.max(.3,v);else if(f==='pitch')o.pitch=clamp(v,0,70);else if(f==='over')o.over=clamp(v,0,3);else if(f==='z')o.z=Math.max(0,v);else o[f]=v}
     else if(s.t==='item'){if(f==='model'){const old=catOf(o.k),nc=catOf(v);if(o.n===old.n)o.n=nc.n;o.k=v;o.w=nc.w;o.d=nc.d}else if(['w','d','h'].includes(f))o[f]=Math.max(.01,v);else if(f==='rot')o.rot=((v%360)+360)%360;else if(f==='price')o.price=Math.max(0,v);else o[f]=v}
   }else{
     const PF={lotOn:v=>{P.lot.on=v;setTimeout(fit,0)},lotW:v=>{P.lot.w=Math.max(1,v);P.lot.on=true;setTimeout(fit,0)},lotD:v=>{P.lot.d=Math.max(1,v);P.lot.on=true;setTimeout(fit,0)},lotSF:v=>{P.lot.sf=Math.max(0,v)},lotSB:v=>{P.lot.sb=Math.max(0,v)},lotSS:v=>{P.lot.ss=Math.max(0,v)},lotX:v=>{P.lot.x=v},lotY:v=>{P.lot.y=v},north:v=>{P.north=v},
@@ -868,6 +898,8 @@ async function act(a,v){
   if(a==='cg'){S.cg=v;S.q='';renderPanel();return}
   if(a==='tpl'){if(v==='blank')newDesign();else createAndOffer(TPL[v][1]());return}
   if(a==='lib'){openLib();return}
+  if(a==='rooftype'){S.roofType=v;renderPanel();return}
+  if(a==='rooftc'){S.roofColor=v;renderPanel();return}
   if(a==='ghconnect'){ghConnect(($('#ghtok')||{}).value||'');return}
   if(a==='ghsync'){ghSync(true);return}
   if(a==='ghoff'){if(await ask('Putuskan sinkron di perangkat ini? Desain yang sudah ada tetap tersimpan di perangkat ini dan di GitHub.','Putuskan')){GH.tok='';GH.gist='';GH.login='';try{['rr-gh-token','rr-gh-gist','rr-gh-login'].forEach(k=>localStorage.removeItem(k))}catch(e){}renderPanel();setSync('')}return}
@@ -885,6 +917,10 @@ async function act(a,v){
   else if(a==='rot')o.rot=((o.rot||0)+90)%360;
   else if(a==='rot15')o.rot=((o.rot||0)+15)%360;
   else if(a==='mir')o.mir=!o.mir;
+  else if(a==='roofobjc')o.color=v;
+  else if(a==='roofdir')o.dir=!o.dir;
+  else if(a==='roofflip')o.flip=!o.flip;
+  else if(a==='roofwalls'){const pts=[];for(const w of f.walls){if((w.kind||'dinding')!=='dinding')continue;for(const q of [[w.x1,w.y1],[w.x2,w.y2]])if(q[0]>=o.x-.6&&q[0]<=o.x+o.w+.6&&q[1]>=o.y-.6&&q[1]<=o.y+o.h+.6)pts.push(q)}if(!pts.length){toast('Tidak ada dinding di bawah atap ini.');return}const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);o.x=Math.min(...xs);o.y=Math.min(...ys);o.w=Math.max(.3,Math.max(...xs)-o.x);o.h=Math.max(.3,Math.max(...ys)-o.y)}
   else if(a==='side'||a==='sideall'||a==='sidenone'){const sides=roomSides(o),idx=a==='side'?[+v]:sides.map((_,i)=>i);let added=0,removed=0;
     for(const i of idx){const sg=sides[i],cv=sideCover(f,sg);const want=a==='sideall'?true:a==='sidenone'?false:cv<=.95;
       if(want){addWall(f,sg.x1,sg.y1,sg.x2,sg.y2,'dinding');added++}else{f.walls.filter(w=>(w.kind||'dinding')!=='railing'&&onSide(w,sg)).forEach(w=>{del({t:'wall',id:w.id});removed++})}}
@@ -897,6 +933,7 @@ async function act(a,v){
   else if(a==='nocol')delete o.col;
   else if(a==='snapwall'){let best=null,bd=1e9;for(const w of f.walls){if((w.kind||'dinding')==='railing')continue;const r=distSeg({x:o.x,y:o.y},w);if(r.d<bd){bd=r.d;best={w,t:r.t}}}if(!best){toast('Belum ada dinding di lantai ini.');return}const w=best.w,px=w.x1+(w.x2-w.x1)*best.t,py=w.y1+(w.y2-w.y1)*best.t;let mx=o.x-px,my=o.y-py,ml=Math.hypot(mx,my);if(ml<1e-6){const L=len(w);mx=-(w.y2-w.y1)/L;my=(w.x2-w.x1)/L;ml=1}mx/=ml;my/=ml;o.rot=((Math.round(Math.atan2(-mx,my)/D2R)%360)+360)%360;const dd=w.t/2+o.d/2+.005;o.x=+(px+mx*dd).toFixed(3);o.y=+(py+my*dd).toFixed(3)}
   else if(a==='split'){const mx=(o.x1+o.x2)/2,my=(o.y1+o.y2)/2,n={...o,id:uid(),x1:mx,y1:my};const L=len(o);o.x2=mx;o.y2=my;f.walls.push(n);f.openings.filter(q=>q.wall===o.id).forEach(q=>{const c=q.t*L;if(c>L/2){q.wall=n.id;q.t=(c-L/2)/(L/2)}else q.t=c/(L/2)})}
+  else if(a==='dup'&&s.t==='roof'){const n={...o,id:uid(),x:o.x+.5,y:o.y+.5};f.roofs.push(n);S.sel={t:'roof',id:n.id}}
   else if(a==='dup'){if(s.t==='item'){const n={...o,id:uid(),x:o.x+.3,y:o.y+.3};f.items.push(n);S.sel={t:'item',id:n.id}}else if(s.t==='open'){const w=wallOf(f,o.wall),L=len(w),c=o.t*L+o.w+.3;if(c+o.w/2<L){const n={...o,id:uid(),t:c/L};f.openings.push(n);S.sel={t:'open',id:n.id}}else{toast('Tidak cukup ruang di dinding ini.');return}}else return}
   commit();
 }
@@ -908,11 +945,11 @@ function setView(v){S.view=v;document.querySelectorAll('#views button').forEach(
   if(v==='2d')req2();if(v==='3d')show3();if(v==='sum')renderSum()}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 function syncR3(){const ts=$('#r3time');if(ts)ts.value=S.r3.time;document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
-function refresh(){$('#pname').value=P.name;renderFloors();floorPill();renderPanel();updUndo();req2();if(S.walk)WALK.y=elevs()[P.cur]+1.6;if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
+function refresh(){$('#pname').value=P.name;renderFloors();floorPill();renderPanel();updUndo();req2();if(S.walk&&R3&&walkFloor!==P.cur){walkFloor=P.cur;walkToFloor()}if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
 
 /* ---------- 3D ---------- */
 let R3=null,dirty3=true,raf3=0,fitted=false;const orb={th:2.35,ph:.95,rad:30,tx:3,ty:2,tz:7};
-const WALK={x:0,y:1.6,z:0,yaw:0,pitch:0},keys=new Set(),WALKKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];let walkRaf=0,walkT=0;
+let walkFloor=-1;const WALK={x:0,y:1.6,z:0,foot:0,yaw:0,pitch:0},keys=new Set(),WALKKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];let walkRaf=0,walkT=0;
 const c3=$('#c3');
 function init3(){if(R3)return true;if(!window.THREE){const m=$('#msg3');m.hidden=false;m.textContent='Tampilan 3D belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.';return false}
   const r=new THREE.WebGLRenderer({canvas:c3,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -978,7 +1015,7 @@ function build3(){
     const b=bbox(f,false);if(b){bb=bb?{x:Math.min(bb.x,b.x),y:Math.min(bb.y,b.y),x2:Math.max(bb.x2,b.x+b.w),y2:Math.max(bb.y2,b.y+b.h)}:{x:b.x,y:b.y,x2:b.x+b.w,y2:b.y+b.h}}
     topY=Math.max(topY,base+f.h)}
   if(real&&S.r3.time==='malam')lamps.slice(0,14).forEach(l=>{const pl=new THREE.PointLight(0xffd29a,1.1,6,2);pl.position.set(l.x,l.y,l.z);root.add(pl);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xfff2d0}));bulb.position.copy(pl.position);root.add(bulb)});
-  if(S.r3.roof&&bb)roof(bb,topY,root,M);
+  const anyRoof=P.floors.some(f=>f.roofs&&f.roofs.length);if(S.r3.roof){for(const i of show){const f=P.floors[i];for(const rf of f.roofs)roof3D(rf,ev[i],root,M)}if(!anyRoof&&bb)roof(bb,topY,root,M)}
   const cx=bb?(bb.x+bb.x2)/2:5,cz=bb?(bb.y+bb.y2)/2:5,sz=bb?Math.max(bb.x2-bb.x,bb.y2-bb.y,8):10;
   if(real){const n=(P.north||0)*D2R,az=T.az*D2R,el=T.el*D2R,ex=Math.cos(n),ez=Math.sin(n),nx=Math.sin(n),nz=-Math.cos(n),dx=Math.sin(az)*ex+Math.cos(az)*nx,dz=Math.sin(az)*ez+Math.cos(az)*nz,D=sz*2.2;sun.position.set(cx+dx*Math.cos(el)*D,Math.sin(el)*D+topY,cz+dz*Math.cos(el)*D)}
   else sun.position.set(cx+sz*.7,sz*1.4+topY,cz-sz*.9);
@@ -1059,8 +1096,21 @@ function item3D(it,base,grp,M){
     case 'stairs':{const n=Math.max(2,Math.round(h/.18)),rise=h/n,run=d/n;for(let k=0;k<n;k++)B(w,rise*(k+1),run,c,0,rise*(k+1)/2,d/2-run*(k+.5));B(.04,.9,d,'#444444',w/2-.02,h/2+.45,0);break}
     case 'stairsL':{const b=Math.min(1,w,d),n=Math.max(4,Math.round(h/.18)),n1=Math.floor(n/2),n2=n-n1,rise=h/n,r1=(d-b)/n1,r2=(w-b)/n2;for(let k=0;k<n1;k++)B(b,rise*(k+1),r1,c,-w/2+b/2,rise*(k+1)/2,d/2-r1*(k+.5));B(b,rise*n1,b,c,-w/2+b/2,rise*n1/2,-d/2+b/2);for(let k=0;k<n2;k++)B(r2,rise*(n1+k+1),b,c,-w/2+b+r2*(k+.5),rise*(n1+k+1)/2,-d/2+b/2);break}
     case 'spiral':{const n=Math.max(8,Math.round(h/.2)),rise=h/n;C(.05,.05,h+1,'#444444',0,(h+1)/2,0);for(let k=0;k<n;k++){const pv=new THREE.Group();pv.rotation.y=k*(Math.PI*2*.85/n);g.add(pv);box(w/2-.05,.04,.3,c,w/4,rise*(k+1),0,pv,M)}break}
-    case 'car':B(w,.62,d,c,0,.62,0);B(w-.16,.5,d*.48,'#a9bccb',0,1.18,d*.05);for(const sx of [-1,1])for(const sz of [-1,1])C(.32,.32,.22,'#222222',sx*(w/2-.08),.32,sz*(d/2-.75)).rotation.z=Math.PI/2;break;
-    case 'moto':B(.28,.45,d*.62,c,0,.62,0);for(const sz of [-1,1])C(.3,.3,.1,'#222222',0,.3,sz*(d/2-.3)).rotation.z=Math.PI/2;B(w,.04,.04,'#222222',0,h-.05,-d/2+.35);break;
+    case 'car':{const v=catOf(it.k).l||'sedan',r=v==='suv'||v==='truck'?.38:v==='van'||v==='pickup'?.34:.31,cl=r*.55,hb=h*(v==='truck'?.3:.4),ax=d/2-Math.max(.75,d*.19),glass='#22303d';
+      B(w,hb,d,c,0,cl+hb/2,0);const cab=({city:[.55,.12],sedan:[.42,.04],mpv:[.62,.1],suv:[.6,.09],van:[.86,.05],pickup:[.3,-.2],truck:[.24,-.37]})[v]||[.45,.05],ch=h-cl-hb;
+      B(w-.16,ch,d*cab[0],c,0,cl+hb+ch/2,d*cab[1]);B(w-.1,ch*.55,d*cab[0]-.12,glass,0,cl+hb+ch*.55,d*cab[1]);B(w-.24,ch*.6,d*cab[0]+.02,glass,0,cl+hb+ch*.5,d*cab[1]);
+      if(v==='pickup'){const bl=d*.45,bz=d/2-bl/2-.05;for(const sx of [-1,1])B(.05,.42,bl,c,sx*(w/2-.03),cl+hb+.21,bz);B(w,.42,.05,c,0,cl+hb+.21,d/2-.06)}
+      if(v==='truck')B(w+.06,h-cl-.15,d*.68,'#f0f0ee',0,cl+.15+(h-cl-.15)/2,d*.15);
+      for(const sx of [-1,1]){B(.28,.1,.03,'#fff6c8',sx*(w/2-.28),cl+hb*.72,-d/2-.005);B(.26,.1,.03,'#c0392b',sx*(w/2-.26),cl+hb*.78,d/2+.005);B(.06,.06,.14,c,sx*(w/2+.04),cl+hb+.08,-d/2+d*(cab[1]+.5-cab[0]/2)+.05)}
+      for(const sx of [-1,1])for(const sz of [-1,1]){C(r,r,.22,'#1c1c1c',sx*(w/2-.12),r,sz*ax).rotation.z=Math.PI/2;C(r*.55,r*.55,.235,'#b8bcc0',sx*(w/2-.12),r,sz*ax).rotation.z=Math.PI/2}break}
+    case 'moto':{const v=catOf(it.k).l||'matic',r=v==='bike'?.33:v==='sport'?.31:.28,wz=d/2-r-.02;for(const sz of [-1,1]){C(r,r,v==='bike'?.04:.1,'#1c1c1c',0,r,sz*wz).rotation.z=Math.PI/2;C(r*.55,r*.55,.105,'#9a9a9a',0,r,sz*wz).rotation.z=Math.PI/2}
+      if(v==='bike'){B(.04,.04,d*.6,c,0,.55,0);B(.04,.5,.04,c,0,.5,.05);B(.2,.05,.25,'#222222',0,.78,.12);B(w,.03,.03,'#222222',0,.95,-wz+.1);break}
+      if(v==='sport'){B(.3,.28,.55,c,0,.82,-.12);B(.26,.1,.5,'#222222',0,.86,.38);B(.32,.32,.7,c,0,.55,.05);B(.3,.3,.15,c,0,.78,-.6)}
+      else{B(.3,.14,d*.48,c,0,.42,.02);B(.32,.32,.55,c,0,.62,.32);B(.28,.08,.62,'#222222',0,.82,.25);B(.32,.5,.14,c,0,.68,-.42);if(v==='bebek')B(.24,.2,.4,c,0,.72,-.12)}
+      B(.05,.55,.05,'#555555',0,.6,-wz+.05);B(w,.04,.04,'#222222',0,h-.06,-wz+.12);B(.16,.12,.08,'#fff6c8',0,h-.2,-wz+.02);break}
+    case 'parkline':{const lw=.1;B(lw,.006,d,'#f4f4f2',-w/2+lw/2,.06,0);B(lw,.006,d,'#f4f4f2',w/2-lw/2,.06,0);B(w,.006,lw,'#f4f4f2',0,.06,d/2-lw/2);break}
+    case 'bump':for(let k=0;k<6;k++)B(w/6,h,d,k%2?'#222222':'#f2c230',-w/2+w*(k+.5)/6,h/2+.05,0);break;
+    case 'arrow':{B(.12,.006,d*.7,'#f4f4f2',0,.06,d*.15);for(const sx of [-1,1]){const m=B(.12,.006,w*.62,'#f4f4f2',sx*w*.2,.06,-d/2+w*.25);m.rotation.y=sx*.8}break}
     case 'prayer':case 'flat':B(w,Math.max(h,.015),d,c,0,Math.max(h,.015)/2,0);break;
     case 'rail':for(const s of [-1,1])B(.04,h,.04,c,s*w/2,h/2,0);B(w,.03,.03,c,0,h-.02,0);break;
     case 'stool':C(w/2,w/2,.05,c,0,h-.025,0);C(.03,.03,h-.05,'#444444',0,(h-.05)/2,0);C(w*.35,w*.35,.02,'#444444',0,.01,0);break;
@@ -1080,6 +1130,23 @@ function item3D(it,base,grp,M){
     default:B(w,h,d,c,0,h/2,0);
   }
 }
+function roof3D(rf,base,root,M){const o=rf.over??.5,col=rf.color||'#a8492f',t=Math.tan((rf.pitch??30)*D2R),y=base+(rf.z??3),T0=rf.type;
+  if(T0==='dak'){const ov=Math.min(o,.5),cx=rf.x+rf.w/2,cz=rf.y+rf.h/2;box(rf.w+2*ov,.15,rf.h+2*ov,col,cx,y+.075,cz,root,M);if(rf.parapet!==false){const ph=.7,pt=.15,pc='#e4e2dc';box(rf.w+pt,ph,pt,pc,cx,y+.15+ph/2,rf.y,root,M);box(rf.w+pt,ph,pt,pc,cx,y+.15+ph/2,rf.y+rf.h,root,M);box(pt,ph,rf.h,pc,rf.x,y+.15+ph/2,cz,root,M);box(pt,ph,rf.h,pc,rf.x+rf.w,y+.15+ph/2,cz,root,M)}return}
+  let alongX=rf.w>=rf.h;if(rf.dir)alongX=!alongX;const x0=rf.x-o,x1=rf.x+rf.w+o,z0=rf.y-o,z1=rf.y+rf.h+o,u0=alongX?x0:z0,u1=alongX?x1:z1,v0=alongX?z0:x0,v1=alongX?z1:x1,vm=(v0+v1)/2,half=(v1-v0)/2;
+  if(T0==='kanopi'){const U=u1-u0,V=v1-v0,cx=(x0+x1)/2,cz=(z0+z1)/2,a=Math.atan(t)*(rf.flip?-1:1),m=box(alongX?U:V,.08,alongX?V:U,col,cx,y+.05+V*t/2,cz,root,M);if(alongX)m.rotation.x=a;else m.rotation.z=-a;
+    if(rf.posts){for(const px of [rf.x+.1,rf.x+rf.w-.1])for(const pz of [rf.y+.1,rf.y+rf.h-.1])box(.1,y-base+.05,.1,'#3a3a3a',px,base+(y-base)/2,pz,root,M)}return}
+  const Q=(u,yy,v)=>alongX?[u,yy,v]:[v,yy,u],tris=[],wt=[],T=(a,b,c)=>tris.push(...a,...b,...c),TW=(a,b,c)=>wt.push(...a,...b,...c),ye=y-Math.min(o,half)*(T0==='joglo'?Math.tan((rf.pitch??45)*.45*D2R):t)-.06;
+  const uw0=u0+o,uw1=u1-o,vw0=v0+o,vw1=v1-o;
+  if(T0==='pelana'||T0==='perisai'){const r=half*t,hh=T0==='perisai'?Math.min(half,(u1-u0)/2):0,A=Q(u0,ye,v0),B=Q(u1,ye,v0),F=Q(u1,ye,v1),E=Q(u0,ye,v1),C=Q(u1-hh,ye+r,vm),D=Q(u0+hh,ye+r,vm);T(A,B,C);T(A,C,D);T(E,D,C);T(E,C,F);T(A,D,E);T(B,F,C);
+    if(T0==='pelana')for(const uw of [uw0,uw1])TW(Q(uw,y,vw0),Q(uw,ye+r-.05,vm),Q(uw,y,vw1))}
+  else if(T0==='miring'){const fl=rf.flip,yh=ye+(v1-v0)*t,hi=fl?v1:v0,lo=fl?v0:v1,A=Q(u0,yh,hi),B=Q(u1,yh,hi),F=Q(u1,ye,lo),E=Q(u0,ye,lo);T(A,B,F);T(A,F,E);const sAt=v=>ye+Math.abs(v-lo)*t,vh=fl?vw1:vw0,vl=fl?vw0:vw1;
+    for(const uw of [uw0,uw1])TW(Q(uw,y,vh),Q(uw,sAt(vh),vh),Q(uw,y,vl));TW(Q(uw0,y,vh),Q(uw1,y,vh),Q(uw1,sAt(vh),vh));TW(Q(uw0,y,vh),Q(uw1,sAt(vh),vh),Q(uw0,sAt(vh),vh))}
+  else if(T0==='kupu'){const yh=y+half*t,A=Q(u0,yh,v0),B=Q(u1,yh,v0),C=Q(u1,y,vm),D=Q(u0,y,vm),E=Q(u0,yh,v1),F=Q(u1,yh,v1);T(A,B,C);T(A,C,D);T(D,C,F);T(D,F,E);
+    for(const uw of [uw0,uw1]){TW(Q(uw,y,vw0),Q(uw,yh-o*t,vw0),Q(uw,y,vm));TW(Q(uw,y,vm),Q(uw,yh-o*t,vw1),Q(uw,y,vw1))}}
+  else if(T0==='joglo'){const t1=Math.tan((rf.pitch??45)*.45*D2R),i=half*.55,yi=ye+i*t1,A=Q(u0,ye,v0),B=Q(u1,ye,v0),F=Q(u1,ye,v1),E=Q(u0,ye,v1),A2=Q(u0+i,yi,v0+i),B2=Q(u1-i,yi,v0+i),F2=Q(u1-i,yi,v1-i),E2=Q(u0+i,yi,v1-i);
+    T(A,B,B2);T(A,B2,A2);T(E,F,F2);T(E,F2,E2);T(A,E,E2);T(A,E2,A2);T(B,F,F2);T(B,F2,B2);const h2=half-i,r2=h2*t,hh=Math.min(h2,(u1-u0)/2-i),C=Q(u1-i-hh,yi+r2,vm),D=Q(u0+i+hh,yi+r2,vm);T(A2,B2,C);T(A2,C,D);T(E2,D,C);T(E2,C,F2);T(A2,D,E2);T(B2,F2,C)}
+  const mk=(arr,c2)=>{if(!arr.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:lin(c2),roughness:.8,side:THREE.DoubleSide}));M.m['_r'+Object.keys(M.m).length]=m.material;m.castShadow=true;m.receiveShadow=true;root.add(m)};
+  mk(tris,col);mk(wt,'#f3f1ec')}
 function roof(bb,y,root,M){const R=P.roof;if(R.type==='none')return;const o=R.over,col=R.color||'#a8492f';
   if(R.type==='datar'){const cx=(bb.x+bb.x2)/2,cz=(bb.y+bb.y2)/2,w=bb.x2-bb.x,d=bb.y2-bb.y,ph=.7,pt=.15,pc='#e4e2dc';box(w+.15,.15,d+.15,'#cfcfca',cx,y+.075,cz,root,M);box(w+.15,ph,pt,pc,cx,y+.15+ph/2,bb.y,root,M);box(w+.15,ph,pt,pc,cx,y+.15+ph/2,bb.y2,root,M);box(pt,ph,d,pc,bb.x,y+.15+ph/2,cz,root,M);box(pt,ph,d,pc,bb.x2,y+.15+ph/2,cz,root,M);return}
   const x0=bb.x-o,x1=bb.x2+o,z0=bb.y-o,z1=bb.y2+o,t=Math.tan((R.pitch||30)*D2R),alongX=(x1-x0)>=(z1-z0);
@@ -1097,14 +1164,26 @@ c3.addEventListener('pointermove',e=>{const q=p3.get(e.pointerId);if(!q)return;c
   if(p3.size===2&&pin3){const [a,b]=[...p3.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;orb.rad=clamp(pin3.r*pin3.d/Math.max(d,1),3,300);pan3(mx-pin3.mx,my-pin3.my);pin3.mx=mx;pin3.my=my;req3();return}
   if(q.b===2||q.b===1||q.sh||e.shiftKey)pan3(dx,dy);else{orb.th-=dx*.007;orb.ph=clamp(orb.ph-dy*.007,.12,1.52)}req3()});
 const up3=e=>{p3.delete(e.pointerId);if(p3.size<2)pin3=null};c3.addEventListener('pointerup',up3);c3.addEventListener('pointercancel',up3);
-c3.addEventListener('wheel',e=>{e.preventDefault();if(S.walk){const st=-e.deltaY*.004;WALK.x+=Math.sin(WALK.yaw)*st;WALK.z+=Math.cos(WALK.yaw)*st}else orb.rad=clamp(orb.rad*Math.exp(e.deltaY*.0012),3,300);req3()},{passive:false});
+c3.addEventListener('wheel',e=>{e.preventDefault();if(S.walk){const st=-e.deltaY*.004;WALK.x+=Math.sin(WALK.yaw)*st;WALK.z+=Math.cos(WALK.yaw)*st;walkGround(1)}else orb.rad=clamp(orb.rad*Math.exp(e.deltaY*.0012),3,300);req3()},{passive:false});
 function pan3(dx,dy){const k=orb.rad*.0016,fx=-Math.sin(orb.th),fz=-Math.cos(orb.th),rx=Math.cos(orb.th),rz=-Math.sin(orb.th);orb.tx+=(-dx*rx+dy*fx)*k;orb.tz+=(-dx*rz+dy*fz)*k}
+const STAIRSH=['stairs','stairsL','stairsU','spiral','floating','ramp'];
+function groundAt(x,z,foot){const ev=elevs();let best=0;for(let i=0;i<P.floors.length;i++){if(!S.r3.all&&i!==P.cur)continue;const f=P.floors[i],base=ev[i],top=base>.01?base:.05;
+    if(top<=foot+.45&&top>best&&f.rooms.some(r=>r.floor!=='void'&&rin(x,z,r)))best=top;
+    for(const it of f.items){if(!STAIRSH.includes(catOf(it.k).s))continue;const l=itemLocal({x,y:z},it);if(Math.abs(l.x)>it.w/2||Math.abs(l.y)>it.d/2)continue;const hg=base+(it.z||0)+clamp((it.d/2-l.y)/it.d,0,1)*it.h;if(hg<=foot+.45&&hg>best)best=hg}}
+  return best}
+function walkGround(dt=1){const g=groundAt(WALK.x,WALK.z,WALK.foot);WALK.foot+=(g-WALK.foot)*Math.min(1,dt*12);WALK.y=WALK.foot+1.6;walkInfo()}
+function walkInfo(){const h=$('#h3');if(!h||!S.walk)return;const ev=elevs();let fl=P.floors[0].name,best=-1;P.floors.forEach((f,i)=>{if(ev[i]<=WALK.foot+.2&&ev[i]>best){best=ev[i];fl=f.name}});
+  let clear='';for(let i=0;i<P.floors.length;i++){if(ev[i]>WALK.foot+.3&&P.floors[i].rooms.some(r=>r.floor!=='void'&&rin(WALK.x,WALK.z,r))){const c=ev[i]-.15-WALK.foot;if(!clear||c<+clear)clear=c.toFixed(2)}}
+  h.textContent=`Berdiri di ${fl} · lantai ${fm(WALK.foot)} m dari tanah · tinggi mata 1,60 m`+(clear?` · plafon/lantai atas ${fm(+clear)} m di atas kepala${+clear<2.4?' (terlalu pendek!)':''}`:'')+' · W/S ▲▼ maju-mundur · ◀▶ belok · seret untuk melihat · naik tangga dengan berjalan di atasnya'}
+function walkToFloor(){const ev=elevs(),f=F();WALK.foot=ev[P.cur]>.01?ev[P.cur]:.05;const rs=f.rooms.filter(r=>r.floor!=='void').sort((a,b)=>rarea(b)-rarea(a));
+  if(P.cur===0||!rs.length){const b=R3.bb;WALK.x=b.cx;WALK.z=P.cur===0?b.z0-1.5:b.cz;if(P.cur===0)WALK.foot=0}else{const [cx,cz]=rcent(rs[0]);WALK.x=cx;WALK.z=cz}
+  WALK.yaw=0;WALK.pitch=P.cur===0?-.05:0;walkGround(1)}
 function setWalk(on){if(!R3)return;S.walk=on;const cam=R3.cam;cam.fov=on?70:42;cam.near=on?.05:.1;cam.updateProjectionMatrix();
-  if(on){if(dirty3){build3();dirty3=false}const b=R3.bb,ev=elevs();WALK.x=b.cx;WALK.z=P.cur===0?b.z0-1.5:b.cz;WALK.y=ev[P.cur]+1.6;WALK.yaw=0;WALK.pitch=P.cur===0?-.05:0}
-  keys.clear();$('#walkpad').hidden=!on;$('#h3').textContent=on?'W/S atau ▲▼ maju-mundur · A/D geser · ◀▶ belok · seret untuk melihat sekeliling · Shift berlari · pilih lantai di bawah':'Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom';dirty3=true;syncR3();req3()}
+  if(on){if(dirty3){build3();dirty3=false}walkFloor=P.cur;walkToFloor()}
+  keys.clear();$('#walkpad').hidden=!on;if(on)walkInfo();else $('#h3').textContent='Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom';dirty3=true;syncR3();req3()}
 function walkTick(t){walkRaf=0;const dt=Math.min(.05,(t-(walkT||t))/1000);walkT=t;const K=k=>keys.has(k);
   const f=(K('w')||K('arrowup')||K('pad-f')?1:0)-(K('s')||K('arrowdown')||K('pad-b')?1:0),r=(K('d')?1:0)-(K('a')?1:0),turn=(K('arrowleft')||K('pad-l')?1:0)-(K('arrowright')||K('pad-r')?1:0),sp=(K('shift')?4.5:2.2)*dt;
-  WALK.yaw+=turn*1.8*dt;const fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw);WALK.x+=(fx*f-fz*r)*sp;WALK.z+=(fz*f+fx*r)*sp;req3();
+  WALK.yaw+=turn*1.8*dt;const fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw);WALK.x+=(fx*f-fz*r)*sp;WALK.z+=(fz*f+fx*r)*sp;walkGround(dt);req3();
   if(keys.size)walkRaf=requestAnimationFrame(walkTick);else walkT=0}
 const wp=$('#walkpad');
 wp.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.w);if(!walkRaf)walkRaf=requestAnimationFrame(walkTick)});
@@ -1148,6 +1227,7 @@ function renderSum(){
     if(s.voids.length)h+=`<p>Void (terbuka ke bawah): ${s.voids.map(r=>esc(r.name)+' '+fm(rarea(r),1)+' m²').join(', ')}</p>`;
     const og=Object.entries(s.og);if(og.length)h+=`<table class="stack"><thead><tr><th>Pintu & jendela</th><th>Ukuran (L × T)</th><th class="n">Dari lantai</th><th class="n">Jumlah</th></tr></thead><tbody>${og.map(([k,n])=>{const [a,b,c]=k.split('|');return `<tr><td>${esc(a)}</td><td>${b}</td><td class="n">${c} cm</td><td class="n">${n}</td></tr>`}).join('')}</tbody></table>`;
     if(s.wl)h+=`<p>Dinding bata/hebel: panjang ${fm(s.wl,1)} m, luas bersih ±${fm(s.net,1)} m². Perkiraan kasar: bata merah ±${Math.ceil(s.net*70).toLocaleString('id-ID')} buah (±70/m²) <i>atau</i> hebel 60×20 ±${Math.ceil(s.net*8.4).toLocaleString('id-ID')} buah (±8,4/m²), belum termasuk cadangan 5–10%.</p>`;
+    if(f.roofs.length)h+=`<table class="stack"><thead><tr><th>Atap</th><th>Ukuran (dengan tritisan)</th><th class="n">Kemiringan</th><th class="n">Luas atap</th></tr></thead><tbody>${f.roofs.map(r=>{const o=r.over??.5,W=r.w+2*o,H=r.h+2*o,a=r.type==='dak'?r.w*r.h:W*H/Math.cos((r.pitch||0)*D2R);return `<tr><td>${esc(RT2[r.type].n)}</td><td>${fm(W)} × ${fm(H)} m</td><td class="n">${r.type==='dak'?'–':r.pitch+'°'}</td><td class="n">±${fm(a,1)} m²</td></tr>`}).join('')}</tbody></table><p class="small">Perkiraan kasar genteng: genteng beton/keramik ±10–14 buah/m², genteng metal (lembaran) dihitung per m². Tanyakan ke toko bangunan sesuai merek.</p>`;
     const pg=Object.entries(s.pg);if(pg.length)h+=`<table class="stack"><thead><tr><th>Titik listrik & air</th><th class="n">Jumlah</th></tr></thead><tbody>${pg.map(([n,e])=>`<tr><td>${esc(n)}</td><td class="n">${e.n}</td></tr>`).join('')}</tbody></table>`;
     const ig=Object.entries(s.ig);if(ig.length)h+=`<table class="stack"><thead><tr><th>Perabot & perlengkapan</th><th>Ukuran (L × D × T)</th><th>Keterangan</th><th class="n">Jumlah</th><th class="n">Harga</th></tr></thead><tbody>${ig.map(([k,e])=>{const [a,b,c]=k.split('|');return `<tr><td>${esc(a)}</td><td>${b}</td><td>${esc(c)}</td><td class="n">${e.n}</td><td class="n">${e.p?rp(e.p):''}</td></tr>`}).join('')}</tbody></table>`;
     if(f.notes.length)h+=`<p><b style="color:var(--ink)">Catatan untuk tukang</b></p><ol>${f.notes.map(n=>`<li>${esc(n.text||'(kosong)')}</li>`).join('')}</ol>`;
@@ -1281,7 +1361,7 @@ function openFlm(){renderFlm();$('#flm').hidden=false;$('#flm').scrollTop=0}
 function closeFlm(){$('#flm').hidden=true}
 function renderFlm(){const ev=elevs(),order=P.floors.map((f,i)=>i).sort((a,b)=>ev[b]-ev[a]||b-a);
   $('#flmlist').innerHTML=order.map(i=>{const f=P.floors[i],mz=isMez(f,i),w=f.walls.length,r=f.rooms.length,it=f.items.length;
-    return `<div class="frow${i===P.cur?' cur':''}"><div class="fic${mz?' mz':''}">${mz?'M':esc(String(P.floors.slice(0,i+1).filter((g,k)=>!isMez(g,k)).length))}</div><div class="fin"><b>${esc(f.name)}</b><span>${mz?'Mezanin':'Lantai biasa'} · dinding setinggi ${fm(f.h)} m · mulai ${fm(ev[i])} m dari tanah</span><span>${r} ruangan · ${w} dinding · ${it} perabot${!r&&!w&&!it?' · masih kosong':''}</span>${i===P.cur?'<span class="badge">Sedang didesain</span>':''}</div><div class="btns"><button class="pri" data-m="open" data-i="${i}">Desain lantai ini</button>${mz?'':`<button data-m="mez" data-i="${i}">+ Mezanin di dalamnya</button>`}<button data-m="ren" data-i="${i}">Ganti nama</button>${P.floors.length>1?`<button data-m="del" data-i="${i}" class="dan">Hapus</button>`:''}</div></div>`}).join('')+`<div class="frow ground"><div class="fic g">▭</div><div class="fin"><b>Tanah</b><span>${P.lot.on?'Batas tanah '+fm(P.lot.w)+' × '+fm(P.lot.d)+' m':'Batas tanah belum diatur'}</span></div></div>`}
+    return `<div class="frow${i===P.cur?' cur':''}"><div class="fic${mz?' mz':''}">${mz?'M':esc(String(P.floors.slice(0,i+1).filter((g,k)=>!isMez(g,k)).length))}</div><div class="fin"><b>${esc(f.name)}</b><span>${mz?'Mezanin':'Lantai biasa'} · dinding setinggi ${fm(f.h)} m · mulai ${fm(ev[i])} m dari tanah</span><span>${r} ruangan · ${w} dinding · ${it} perabot${!r&&!w&&!it?' · masih kosong':''}</span>${mz?(()=>{const lo=P.floors.map((g,k)=>k).filter(k=>k!==i&&ev[k]<ev[i]).sort((a,b)=>ev[b]-ev[a])[0];if(lo==null)return '';const under=ev[i]-.15-ev[lo],top=ev[lo]+P.floors[lo].h,over=Math.min(f.h,top-ev[i]);return `<span class="${under<2.4||over<2.2?'warn':''}">Ruang bebas di bawah mezanin ±${fm(under)} m · tinggi ruang di atas mezanin ±${fm(over)} m${under<2.4||over<2.2?' — terlalu pendek, kepala bisa terbentur. Naikkan tinggi dinding '+esc(P.floors[lo].name)+' (min. 5,3 m) atau ubah ketinggian mezanin.':' — aman untuk orang dewasa berdiri.'}</span>`})():''}${i===P.cur?'<span class="badge">Sedang didesain</span>':''}</div><div class="btns"><button class="pri" data-m="open" data-i="${i}">Desain lantai ini</button>${mz?'':`<button data-m="mez" data-i="${i}">+ Mezanin di dalamnya</button>`}<button data-m="ren" data-i="${i}">Ganti nama</button>${P.floors.length>1?`<button data-m="del" data-i="${i}" class="dan">Hapus</button>`:''}</div></div>`}).join('')+`<div class="frow ground"><div class="fic g">▭</div><div class="fin"><b>Tanah</b><span>${P.lot.on?'Batas tanah '+fm(P.lot.w)+' × '+fm(P.lot.d)+' m':'Batas tanah belum diatur'}</span></div></div>`}
 $('#flm').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,i=+b.dataset.i;
   if(a==='close'){closeFlm();return}
   if(a==='addtop'){addFloorTop();renderFlm();return}
