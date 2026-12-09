@@ -1,6 +1,6 @@
 // Rancang Rumah – service worker
 // Ganti angka versi ini setiap kali kamu mengunggah pembaruan, supaya HP mengambil versi baru.
-const VERSI = 'v6';
+const VERSI = 'v7';
 const CACHE = 'rancang-rumah-' + VERSI;
 const INTI = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const LUAR = [
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Pustaka & font dari luar: pakai cache dulu. Data sinkron (GitHub) selalu langsung dari internet.
-  if (!['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(u.hostname)) return;
+  if (!['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(u.hostname)) return;
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
     if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;

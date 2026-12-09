@@ -83,6 +83,8 @@ button{cursor:pointer}
 .r3bar{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .r3bar button.on{background:var(--acc);color:#111;border-color:#c9b500}
 .r3bar span{font-size:13px;color:var(--mute);background:var(--bg);padding:4px 8px;border-radius:6px}
+.r3bar select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 9px;font-weight:600;font-size:13.5px;min-height:38px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.r3bar{gap:4px}.r3bar button,.r3bar select{padding:6px 8px;font-size:12.5px;min-height:34px}#h3{display:none}}
 .walkpad{position:absolute;right:12px;bottom:62px;display:grid;grid-template-columns:repeat(3,54px);gap:6px}
 .walkpad button{height:54px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}
 .walkpad button:active{background:var(--acc);color:#111}
@@ -107,7 +109,7 @@ button{cursor:pointer}
     <canvas id="c3" hidden aria-label="Tampilan 3D"></canvas>
     <div class="hint" id="hint"><p id="hintp"></p><button id="endchain" hidden>Selesai</button></div>
     <div class="r3bar" id="r3bar" hidden>
-      <button data-r="roof">Atap</button><button data-r="low">Dinding rendah</button><button data-r="all" class="on">Semua lantai</button><button data-r="walk">Jalan di dalam rumah</button><button data-r="reset">Atur ulang kamera</button><button data-r="png">Unduh gambar 3D</button>
+      <button data-r="real">Realistis</button><label class="tsel"><span class="sr">Waktu</span><select id="r3time" aria-label="Waktu"><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="sore">Sore</option><option value="malam">Malam</option></select></label><button data-r="roof">Atap</button><button data-r="low">Dinding rendah</button><button data-r="all" class="on">Semua lantai</button><button data-r="walk">Jalan di dalam rumah</button><button data-r="reset">Atur ulang kamera</button><button data-r="hd">Foto HD</button><button data-r="glb">Ekspor 3D (.glb)</button>
       <span id="h3">Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom</span>
     </div>
     <div class="walkpad" id="walkpad" hidden aria-label="Tombol jalan"><span></span><button data-w="pad-f" aria-label="Maju">▲</button><span></span><button data-w="pad-l" aria-label="Belok kiri">◀</button><button data-w="pad-b" aria-label="Mundur">▼</button><button data-w="pad-r" aria-label="Belok kanan">▶</button></div>
@@ -153,6 +155,7 @@ button{cursor:pointer}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cg{margin-top:12px}
 .cg h5{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:700}
+.sides button.pri{background:var(--ink);color:var(--bg)}
 .cl{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .cl button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px 8px;text-align:left;font-size:13px;line-height:1.25;min-height:44px}
 .cl button small{display:block;color:var(--mute);font-size:11.5px}
@@ -292,6 +295,8 @@ const STAIRS=['tangga','tanggaL','tanggaU','tanggaputar','tanggamelayang'];
 /* ---------- state ---------- */
 const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,all:true},walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true},recent:[],clip:null,bg:null};
 try{S.recent=JSON.parse(localStorage.getItem('rancang-rumah-recent'))||[]}catch(e){}
+S.autoWalls=false;try{S.autoWalls=localStorage.getItem('rr-autowalls')==='1'}catch(e){}
+S.r3.real=true;S.r3.time='siang';try{const r3=JSON.parse(localStorage.getItem('rr-r3'));if(r3){S.r3.real=r3.real!==false;if(r3.time)S.r3.time=r3.time}}catch(e){}
 let P;
 const newFloor=(name,h=3)=>({id:uid(),name,h,elev:null,walls:[],rooms:[],openings:[],items:[],notes:[],dims:[]});
 const F=()=>P.floors[P.cur];
@@ -363,9 +368,11 @@ function elevs(){const e=[];P.floors.forEach((f,i)=>{let b;if(f.elev!=null&&f.el
 function snapPt(p,shift,excl){
   const tol=10/S.scale;let best=null,bd=tol;
   for(const w of F().walls){if(excl&&excl.includes(w))continue;for(const q of [[w.x1,w.y1],[w.x2,w.y2]]){const d=Math.hypot(p.x-q[0],p.y-q[1]);if(d<bd){bd=d;best={x:q[0],y:q[1]}}}}
+  for(const r of F().rooms)for(const q of rpts(r)){const d=Math.hypot(p.x-q[0],p.y-q[1]);if(d<bd){bd=d;best={x:q[0],y:q[1]}}}
   if(P.lot.on){const l=P.lot,xs=[l.x,l.x+l.w],ys=[l.y,l.y+l.d];if(l.ss||l.sf||l.sb){xs.push(l.x+l.ss,l.x+l.w-l.ss);ys.push(l.y+l.sf,l.y+l.d-l.sb)}for(const x of xs)for(const y of ys){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best={x,y}}}}
   if(best)return {...best,snap:true};const st=S.step;let q={x:Math.round(p.x/st)*st,y:Math.round(p.y/st)*st,snap:false};
   if(P.lot.on){const l=P.lot,xs=[l.x,l.x+l.w,l.x+l.ss,l.x+l.w-l.ss],ys=[l.y,l.y+l.d,l.y+l.sf,l.y+l.d-l.sb];for(const x of xs)if(Math.abs(p.x-x)<tol){q.x=x;q.snap=true}for(const y of ys)if(Math.abs(p.y-y)<tol){q.y=y;q.snap=true}}
+  for(const r of F().rooms){if(r.pts)continue;if(p.y>=r.y-tol&&p.y<=r.y+r.h+tol)for(const x of [r.x,r.x+r.w])if(Math.abs(p.x-x)<tol){q.x=x;q.snap=true}if(p.x>=r.x-tol&&p.x<=r.x+r.w+tol)for(const y of [r.y,r.y+r.h])if(Math.abs(p.y-y)<tol){q.y=y;q.snap=true}}
   return q;
 }
 function ortho(a,p){const dx=p.x-a.x,dy=p.y-a.y,k=Math.tan(8*D2R);if(Math.abs(dy)<Math.abs(dx)*k)return {...p,y:a.y};if(Math.abs(dx)<Math.abs(dy)*k)return {...p,x:a.x};return p}
@@ -380,6 +387,10 @@ const setEnd=(w,e,x,y)=>{if(e===1){w.x1=x;w.y1=y}else{w.x2=x;w.y2=y}};
 function moveEnd(f,w,e,x,y){const ox=e===1?w.x1:w.x2,oy=e===1?w.y1:w.y2;for(const [w2,e2] of coinc(f,ox,oy,w))setEnd(w2,e2,x,y);setEnd(w,e,x,y)}
 function boundaryPts(f,r){const L=[];for(const w of f.walls){if(onRB(w.x1,w.y1,r))L.push([w,1,w.x1,w.y1]);if(onRB(w.x2,w.y2,r))L.push([w,2,w.x2,w.y2])}return L}
 function mapPts(L,r,n){for(const [w,e,x,y] of L){const nx=near(x,r.x)?n.x:near(x,r.x+r.w)?n.x+n.w:n.x+(x-r.x)*(n.w/r.w);const ny=near(y,r.y)?n.y:near(y,r.y+r.h)?n.y+n.h:n.y+(y-r.y)*(n.h/r.h);setEnd(w,e,nx,ny)}}
+function roomSides(r){const p=rpts(r);return p.map((a,i)=>{const b=p[(i+1)%p.length];return {x1:a[0],y1:a[1],x2:b[0],y2:b[1]}})}
+function sideNames(r){return r.pts?r.pts.map((_,i)=>'Sisi '+(i+1)):['Atas','Kanan','Bawah','Kiri']}
+function onSide(w,sg){const L=len(sg);if(L<1e-6)return null;const ux=(sg.x2-sg.x1)/L,uy=(sg.y2-sg.y1)/L,d1=Math.abs((w.x1-sg.x1)*uy-(w.y1-sg.y1)*ux),d2=Math.abs((w.x2-sg.x1)*uy-(w.y2-sg.y1)*ux);if(d1>.03||d2>.03)return null;let a=(w.x1-sg.x1)*ux+(w.y1-sg.y1)*uy,b=(w.x2-sg.x1)*ux+(w.y2-sg.y1)*uy;if(a>b)[a,b]=[b,a];a=clamp(a,0,L);b=clamp(b,0,L);return b-a>.02?[a,b]:null}
+function sideCover(f,sg){const L=len(sg),iv=f.walls.filter(w=>(w.kind||'dinding')!=='railing').map(w=>onSide(w,sg)).filter(Boolean).sort((a,b)=>a[0]-b[0]);let c=0,cur=0;for(const [a,b] of iv){if(b>cur){c+=b-Math.max(a,cur);cur=b}}return L?c/L:0}
 function itemLocal(p,it){const dx=p.x-it.x,dy=p.y-it.y,r=-it.rot*D2R;return {x:dx*Math.cos(r)-dy*Math.sin(r),y:dx*Math.sin(r)+dy*Math.cos(r)}}
 
 function hit(p){
@@ -487,6 +498,7 @@ function draw2D(c,W,H,v,o){
   for(const r of f.rooms){const pts=rpts(r);pathPts(c,pts,X,Y);
     if(r.floor==='void'){c.save();c.clip();const b=rbb(r),x=X(b.x),y=Y(b.y),w=b.w*s,h=b.h*s;c.strokeStyle=C.mute;c.globalAlpha=.5;c.lineWidth=1;for(let k=-h;k<w;k+=12){c.beginPath();c.moveTo(x+k,y+h);c.lineTo(x+k+h,y);c.stroke()}c.restore()}
     else{c.globalAlpha=C.dark?.32:.55;c.fillStyle=r.col||(FLOORS[r.floor]||FLOORS.keramik).c;c.fill();c.globalAlpha=1}
+    pathPts(c,pts,X,Y);c.save();c.setLineDash([5,4]);c.strokeStyle=C.mute;c.globalAlpha=.75;c.lineWidth=1.2;c.stroke();c.restore();
     if(r.id===sel){pathPts(c,pts,X,Y);c.strokeStyle=C.ink;c.lineWidth=4;c.stroke();c.strokeStyle='#ffe600';c.lineWidth=2;c.stroke();if(!r.pts)for(const [x,y] of pts){c.fillStyle='#ffe600';c.strokeStyle=C.ink;c.lineWidth=1.5;c.fillRect(X(x)-5,Y(y)-5,10,10);c.strokeRect(X(x)-5,Y(y)-5,10,10)}}}
   // perabot
   if(Ly('items')){const items=f.items.filter(i=>!isPoint(i)).sort((a,b)=>(a.z||0)+a.h-((b.z||0)+b.h));for(const it of items)drawItem(c,it,X(it.x),Y(it.y),s,C,it.id===sel)}
@@ -708,14 +720,15 @@ function endDrag(p){
   if(D.k==='room'){const a=D.a,b=D.b||D.a,x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y);
     if(w>=.5&&h>=.5){const f=F(),r={id:uid(),name:'Ruangan '+(f.rooms.length+1),x,y,w,h,floor:S.roomFloor};f.rooms.push(r);
       if(S.autoWalls&&S.roomFloor!=='void'){addWall(f,x,y,x+w,y,'dinding');addWall(f,x+w,y,x+w,y+h,'dinding');addWall(f,x+w,y+h,x,y+h,'dinding');addWall(f,x,y+h,x,y,'dinding')}
-      S.sel={t:'room',id:r.id};commit();focusName()}
+      S.sel={t:'room',id:r.id};commit();focusName();roomMadeToast(r)}
     return}
   if(D.k==='move'||D.k==='rot'||D.k==='corner'){if(snap()!==D.before)commit();else renderPanel()}
 }
+function roomMadeToast(r){if(S.autoWalls||r.floor==='void')return;toast('Ruangan dibuat tanpa dinding (hanya garis penanda).','Beri dinding semua sisi',()=>{const f=F();for(const sg of roomSides(r))addWall(f,sg.x1,sg.y1,sg.x2,sg.y2,'dinding');commit();toast('Dinding dibuat di semua sisi')})}
 function focusName(){setTimeout(()=>{const i=$('#panel input[data-f=name]');if(i&&matchMedia('(min-width:861px)').matches){i.focus();i.select()}},30)}
 function finishPoly(){const pts=S.poly;S.poly=null;hint();if(!pts||pts.length<3){req2();return}const f=F(),r={id:uid(),name:'Ruangan '+(f.rooms.length+1),pts:pts.map(q=>[+q[0].toFixed(3),+q[1].toFixed(3)]),floor:S.roomFloor};f.rooms.push(r);
   if(S.autoWalls&&S.roomFloor!=='void')for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];addWall(f,a[0],a[1],b[0],b[1],'dinding')}
-  S.sel={t:'room',id:r.id};commit();focusName()}
+  S.sel={t:'room',id:r.id};commit();focusName();roomMadeToast(r)}
 function clickTool(p,e){
   const f=F(),st=S.step;
   if(S.tool==='wall'){let q=snapPt(p);if(S.chain&&!q.snap&&!e.shiftKey)q=ortho(S.chain,q);
@@ -731,7 +744,7 @@ function clickTool(p,e){
 }
 
 /* ---------- alat & keyboard ---------- */
-const HINTS={select:'Klik benda untuk memilih, seret untuk memindah. Seret pegangan kuning untuk memutar perabot atau mengubah ukuran ruangan. Seret area kosong untuk menggeser denah.',pan:'Seret untuk menggeser denah. Gulir atau cubit untuk zoom.',wall:'Klik titik awal, lalu klik titik-titik berikutnya. Klik dua kali, Esc atau Selesai untuk berhenti. Tahan Shift untuk sudut bebas.',room:'Seret untuk membuat ruangan persegi. Dinding dibuat otomatis (bisa dimatikan di panel).',roompoly:'Klik sudut-sudut ruangan satu per satu. Klik titik pertama, klik dua kali atau Selesai untuk menutup.',door:'Klik pada dinding untuk memasang pintu. Pintu membuka ke sisi yang kamu klik.',window:'Klik pada dinding untuk memasang jendela.',furn:'Pilih perabot di panel, lalu klik di denah untuk menaruhnya.',dim:'Klik dua titik untuk membuat garis ukur bagi tukang. Tahan Shift untuk sudut bebas.',note:'Klik di denah untuk menaruh catatan untuk tukang.',erase:'Klik benda yang ingin dihapus.'};
+const HINTS={select:'Klik benda untuk memilih, seret untuk memindah. Seret pegangan kuning untuk memutar perabot atau mengubah ukuran ruangan. Seret area kosong untuk menggeser denah.',pan:'Seret untuk menggeser denah. Gulir atau cubit untuk zoom.',wall:'Klik titik awal, lalu klik titik-titik berikutnya. Klik dua kali, Esc atau Selesai untuk berhenti. Tahan Shift untuk sudut bebas.',room:'Seret untuk membuat ruangan persegi (garis penanda + jenis lantai). Dinding bisa ditambah per sisi setelahnya, lewat panel ruangan.',roompoly:'Klik sudut-sudut ruangan satu per satu. Klik titik pertama, klik dua kali atau Selesai untuk menutup.',door:'Klik pada dinding untuk memasang pintu. Pintu membuka ke sisi yang kamu klik.',window:'Klik pada dinding untuk memasang jendela.',furn:'Pilih perabot di panel, lalu klik di denah untuk menaruhnya.',dim:'Klik dua titik untuk membuat garis ukur bagi tukang. Tahan Shift untuk sudut bebas.',note:'Klik di denah untuk menaruh catatan untuk tukang.',erase:'Klik benda yang ingin dihapus.'};
 function hint(){$('#hintp').textContent=HINTS[S.tool==='room'&&S.roomMode==='poly'?'roompoly':S.tool];$('#endchain').hidden=!((S.tool==='wall'&&S.chain)||(S.tool==='room'&&S.poly))}
 function setTool(t){S.tool=t;S.chain=null;S.poly=null;S.dimA=null;S.drag=null;if(t!=='select')S.sel=null;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));c2.className=t==='select'?'sel':t==='pan'?'pan':'';hint();renderPanel();req2();if(S.view!=='2d')setView('2d')}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
@@ -781,7 +794,7 @@ function renderPanel(){
   const el=$('#panel'),s=getSel();let h='';
   if(s){const o=s.o;
     if(s.t==='wall'){const k=o.kind||'dinding';h+=`<h3>${esc(WK[k].n)}</h3><p>Seret ujungnya untuk memanjangkan. Ujung yang tersambung ikut bergerak.</p><label class="fld w"><span>Jenis</span>${sel_('kind',WK,k)}</label>${num('Panjang','len',len(o),'m')}${num('Tebal','t',o.t,'cm')}${num('Tinggi dinding','hh',o.hh||(k==='railing'?1:F().h),'m')}${k!=='kaca'?'<h4>Warna</h4>'+swc(k==='railing'?OPC:WALLC,o.c,'wc','c'):''}<div class="btns"><button data-a="split">Bagi dua</button><button data-a="del" class="dan">Hapus dinding</button></div>`}
-    else if(s.t==='room'){const fl=FLOORS[o.floor]||FLOORS.keramik;h+=`<h3>Ruangan</h3><label class="fld w"><span>Nama</span><input type="text" data-f="name" data-live="1" value="${esc(o.name)}"></label>`+(o.pts?`<p>Bentuk bebas, ${o.pts.length} sudut.</p>`:num('Lebar (kiri–kanan)','w',o.w,'m')+num('Panjang (atas–bawah)','h',o.h,'m'))+`<div class="kv"><span>Luas</span><b>${fm(rarea(o))} m²</b></div><h4>Lantai</h4><label class="fld w">${sel_('floor',FLOORS,o.floor)}</label><div class="sw"><span class="small">Warna kustom</span><input type="color" data-f="col" value="${o.col||fl.c}">${o.col?'<button class="btn" data-a="nocol" style="width:auto;height:auto">Reset</button>':''}</div><p>${o.pts?'Seret untuk memindah beserta isinya.':'Seret kotak kuning di sudut untuk mengubah ukuran. Seret ruangan untuk memindah beserta isinya.'}</p><div class="btns"><button data-a="del">Hapus ruangan</button><button data-a="delroomw" class="dan">Hapus beserta dinding</button></div>`}
+    else if(s.t==='room'){const fl=FLOORS[o.floor]||FLOORS.keramik;h+=`<h3>Ruangan</h3><label class="fld w"><span>Nama</span><input type="text" data-f="name" data-live="1" value="${esc(o.name)}"></label>`+(o.pts?`<p>Bentuk bebas, ${o.pts.length} sudut.</p>`:num('Lebar (kiri–kanan)','w',o.w,'m')+num('Panjang (atas–bawah)','h',o.h,'m'))+`<div class="kv"><span>Luas</span><b>${fm(rarea(o))} m²</b></div><h4>Dinding ruangan</h4><p>Ketuk sisi untuk memberi atau melepas dinding. Tanpa dinding, ruangan hanya garis penanda, cocok untuk parkiran, teras atau taman.</p><div class="btns sides">${roomSides(o).map((sg,i)=>{const cv=sideCover(F(),sg);return `<button data-a="side" data-v="${i}" class="${cv>.95?'pri':''}" aria-pressed="${cv>.95}">${sideNames(o)[i]}${cv>.95?' ✓':cv>.05?' (sebagian)':''}</button>`}).join('')}</div><div class="btns"><button data-a="sideall">Dinding di semua sisi</button><button data-a="sidenone">Lepas semua dinding</button></div><h4>Lantai</h4><label class="fld w">${sel_('floor',FLOORS,o.floor)}</label><div class="sw"><span class="small">Warna kustom</span><input type="color" data-f="col" value="${o.col||fl.c}">${o.col?'<button class="btn" data-a="nocol" style="width:auto;height:auto">Reset</button>':''}</div><p>${o.pts?'Seret untuk memindah beserta isinya.':'Seret kotak kuning di sudut untuk mengubah ukuran. Seret ruangan untuk memindah beserta isinya.'}</p><div class="btns"><button data-a="del">Hapus ruangan</button><button data-a="delroomw" class="dan">Hapus beserta dinding</button></div>`}
     else if(s.t==='open'){const w=wallOf(F(),o.wall),L=w?len(w):0;h+=`<h3>${esc(OT[o.type].n)}</h3><label class="fld w"><span>Jenis</span>${sel_('type',OT,o.type)}</label>${num('Lebar','w',o.w,'cm')}${num('Tinggi','h',o.h,'cm')}${num('Tinggi dari lantai','sill',o.sill||0,'cm')}${num('Jarak dari ujung dinding','pos',o.t*L-o.w/2,'m')}<h4>Ukuran cepat (lebar × tinggi)</h4><div class="btns">${(OT[o.type].g==='d'?[['70×200 WC',.7,2],['80×210 kamar',.8,2.1],['90×210 utama',.9,2.1],['140×210 ganda',1.4,2.1],['300×300 rolling',3,3]]:[['60×100',.6,1],['80×120',.8,1.2],['120×120',1.2,1.2],['150×150',1.5,1.5],['200×200 kaca',2,2]]).map(([n,w,h])=>`<button data-a="osz" data-v="${w}x${h}">${n}</button>`).join('')}</div><h4>Warna kusen / daun</h4>${swc(OPC,o.c||'#7a5a3c','oc','c')}<div class="btns"><button data-a="flip">Balik arah buka</button>${o.type==='pintu'||o.type==='wc'?'<button data-a="hinge">Pindah engsel</button>':''}<button data-a="dup">Duplikat</button><button data-a="del" class="dan">Hapus</button></div>`}
     else if(s.t==='item'){const c=catOf(o.k),pt=isPoint(o);h+=`<h3>${esc(o.n)}</h3><p>${esc(c.g)}${o.lock?' · terkunci':''}</p><label class="fld w"><span>Nama</span><input type="text" data-f="n" data-live="1" value="${esc(o.n)}"></label>`+(STAIRS.includes(o.k)?`<label class="fld w"><span>Model tangga</span><select data-f="model">${STAIRS.map(k=>`<option value="${k}" ${k===o.k?'selected':''}>${esc(catOf(k).n)}</option>`).join('')}</select></label><div class="btns" style="margin:0 0 6px"><button data-a="stairh">Samakan tinggi dengan lantai</button><button data-a="mir">Balik arah kiri–kanan</button></div><p>Panah di denah menunjukkan arah naik.</p>`:'')+(pt?'':num('Lebar','w',o.w,'cm')+num('Dalam / panjang','d',o.d,'cm'))+num('Tinggi','h',o.h,'cm')+num('Tinggi dari lantai','z',o.z||0,'cm')+(pt?'':num('Putar','rot',o.rot,'deg',1,-360))+`<label class="chk"><input type="checkbox" data-f="lock" ${o.lock?'checked':''}>Kunci posisi</label><h4>Warna</h4>${swc(ITEMC.map(c=>[c,c]),o.c,'ic','c')}${num('Harga (perkiraan)','price',o.price||0,'rp')}<label class="fld w"><span>Keterangan (merek, bahan, ukuran khusus)</span><input type="text" data-f="ket" data-live="1" value="${esc(o.ket||'')}"></label><div class="btns">${pt?'':'<button data-a="rot">Putar 90°</button><button data-a="snapwall">Tempel ke dinding</button>'+(STAIRS.includes(o.k)?'':'<button data-a="mir">Cerminkan</button>')}<button data-a="dup">Duplikat</button><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus</button></div>`}
     else if(s.t==='note'){const i=F().notes.indexOf(o)+1;h+=`<h3>Catatan ${i}</h3><p>Tulis permintaanmu untuk tukang atau dekorator. Semua catatan muncul di Ringkasan dan PDF.</p><textarea data-f="text" data-live="1" placeholder="Contoh: dinding ini diberi aksen batu alam">${esc(o.text)}</textarea><div class="btns"><button data-a="copy">Salin</button><button data-a="del" class="dan">Hapus catatan</button></div>`}
@@ -791,7 +804,7 @@ function renderPanel(){
     if(!q&&!S.cg&&S.recent.length)h+=`<div class="cg"><h5>Terakhir dipakai</h5><div class="cl">${S.recent.map(k=>CAT.find(c=>c.k===k)).filter(Boolean).map(catBtn).join('')}</div></div>`;
     h+=(Object.keys(groups).length?Object.entries(groups).map(([g,L])=>`<div class="cg"><h5>${esc(g)}</h5><div class="cl">${L.map(catBtn).join('')}</div></div>`).join(''):'<p>Tidak ada yang cocok.</p>')+'</div>'}
   else if(S.tool==='wall')h+=`<h3>Alat dinding</h3><label class="fld w"><span>Jenis dinding baru</span>${sel_('wallKind',WK,S.wallKind)}</label>${num('Tebal dinding bata','wallT',P.wallT,'cm')}<p>Dinding menempel otomatis ke sudut dan tepi batas tanah. Dinding kaca cocok untuk etalase kios; railing untuk tepi mezanin, tangga atau balkon.</p>`+projHTML();
-  else if(S.tool==='room')h+=`<h3>Alat ruangan</h3><label class="fld w"><span>Bentuk</span>${sel_('roomMode',{rect:{n:'Persegi (seret)'},poly:{n:'Bentuk bebas / L (klik sudut-sudut)'}},S.roomMode)}</label><label class="chk"><input type="checkbox" data-f="autoWalls" ${S.autoWalls?'checked':''}>Buat dinding otomatis</label><label class="fld w"><span>Lantai ruangan baru</span>${sel_('roomFloor',FLOORS,S.roomFloor)}</label><p>Untuk mezanin: pilih lantai <b>Void</b> pada area yang dibiarkan terbuka ke bawah (double height).</p>`+projHTML();
+  else if(S.tool==='room')h+=`<h3>Alat ruangan</h3><label class="fld w"><span>Bentuk</span>${sel_('roomMode',{rect:{n:'Persegi (seret)'},poly:{n:'Bentuk bebas / L (klik sudut-sudut)'}},S.roomMode)}</label><label class="chk"><input type="checkbox" data-f="autoWalls" ${S.autoWalls?'checked':''}>Langsung buat dinding di semua sisi</label><p>Biarkan tidak dicentang untuk area tanpa tembok (parkiran, teras, taman). Dinding bisa ditambah per sisi nanti.</p><label class="fld w"><span>Lantai ruangan baru</span>${sel_('roomFloor',FLOORS,S.roomFloor)}</label><p>Untuk mezanin: pilih lantai <b>Void</b> pada area yang dibiarkan terbuka ke bawah (double height).</p>`+projHTML();
   else if(S.tool==='door')h+=`<h3>Alat pintu</h3><label class="fld w"><span>Jenis</span>${sel_('doorType',Object.fromEntries(Object.entries(OT).filter(([k,v])=>v.g==='d')),S.doorType)}</label><p>Rolling door / folding gate cocok untuk muka kios.</p>`+projHTML();
   else if(S.tool==='window')h+=`<h3>Alat jendela</h3><label class="fld w"><span>Jenis</span>${sel_('winType',Object.fromEntries(Object.entries(OT).filter(([k,v])=>v.g==='w')),S.winType)}</label>`+projHTML();
   else if(S.tool==='dim')h+=`<h3>Garis ukur</h3><p>Buat garis ukuran tambahan, misalnya jarak pagar ke dinding atau lebar carport. Garis ini ikut tercetak di denah PNG dan PDF.</p>`+projHTML();
@@ -822,7 +835,7 @@ panel.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
   let v=t.type==='checkbox'?t.checked:(t.type==='number'||t.type==='range')?conv(parseFloat(String(t.value).replace(',','.')),t.dataset.u):t.value;
   if((t.type==='number'||t.type==='range')&&!isFinite(v)){renderPanel();return}
   if(f.startsWith('lay-')){S.layers[f.slice(4)]=v;req2();return}
-  const UF={step:v=>{S.step=+v},showDim:v=>{S.showDim=v},autoWalls:v=>{S.autoWalls=v},roomFloor:v=>{S.roomFloor=v},roomMode:v=>{S.roomMode=v;S.poly=null;hint()},wallKind:v=>{S.wallKind=v},doorType:v=>{S.doorType=v},winType:v=>{S.winType=v},bgW:v=>{S.bg.w=Math.max(.5,v)},bgX:v=>{S.bg.x=v},bgY:v=>{S.bg.y=v},bgOp:v=>{S.bg.op=clamp(v,.05,1)}};
+  const UF={step:v=>{S.step=+v},showDim:v=>{S.showDim=v},autoWalls:v=>{S.autoWalls=v;try{localStorage.setItem('rr-autowalls',v?'1':'0')}catch(e){}},roomFloor:v=>{S.roomFloor=v},roomMode:v=>{S.roomMode=v;S.poly=null;hint()},wallKind:v=>{S.wallKind=v},doorType:v=>{S.doorType=v},winType:v=>{S.winType=v},bgW:v=>{S.bg.w=Math.max(.5,v)},bgX:v=>{S.bg.x=v},bgY:v=>{S.bg.y=v},bgOp:v=>{S.bg.op=clamp(v,.05,1)}};
   if(UF[f]){UF[f](v);if(f.startsWith('bg'))saveBg();req2();return}
   const s=getSel();
   if(s){const o=s.o;
@@ -862,6 +875,10 @@ async function act(a,v){
   else if(a==='rot')o.rot=((o.rot||0)+90)%360;
   else if(a==='rot15')o.rot=((o.rot||0)+15)%360;
   else if(a==='mir')o.mir=!o.mir;
+  else if(a==='side'||a==='sideall'||a==='sidenone'){const sides=roomSides(o),idx=a==='side'?[+v]:sides.map((_,i)=>i);let added=0,removed=0;
+    for(const i of idx){const sg=sides[i],cv=sideCover(f,sg);const want=a==='sideall'?true:a==='sidenone'?false:cv<=.95;
+      if(want){addWall(f,sg.x1,sg.y1,sg.x2,sg.y2,'dinding');added++}else{f.walls.filter(w=>(w.kind||'dinding')!=='railing'&&onSide(w,sg)).forEach(w=>{del({t:'wall',id:w.id});removed++})}}
+    S.sel={t:'room',id:o.id};commit();if(removed)toastUndo('Dinding dilepas. Pintu/jendela di dinding itu ikut terhapus.');return}
   else if(a==='stairh'){const ev=elevs(),up=ev.map((e,i)=>({e,i})).filter(x=>x.e>ev[P.cur]+.05).sort((a,b)=>a.e-b.e)[0];o.h=+((up?up.e-ev[P.cur]:f.h+.15)).toFixed(2);toast('Tinggi tangga '+fm(o.h)+' m'+(up?' (sampai '+P.floors[up.i].name+')':''))}
   else if(a==='osz'){const [w,h]=v.split('x').map(Number),wl=wallOf(f,o.wall),L=wl?len(wl):10;o.w=Math.min(w,L-.1);o.h=h;o.t=clamp(o.t*L,o.w/2,L-o.w/2)/L}
   else if(a==='flip')o.flip=!o.flip;
@@ -880,7 +897,7 @@ function setView(v){S.view=v;document.querySelectorAll('#views button').forEach(
   const sm=$('#sum');if(sm)sm.hidden=v!=='sum';renderFloors();
   if(v==='2d')req2();if(v==='3d')show3();if(v==='sum')renderSum()}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
-function syncR3(){document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
+function syncR3(){const ts=$('#r3time');if(ts)ts.value=S.r3.time;document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
 function refresh(){$('#pname').value=P.name;renderFloors();renderPanel();updUndo();req2();if(S.walk)WALK.y=elevs()[P.cur]+1.6;if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
 
 /* ---------- 3D ---------- */
@@ -890,8 +907,8 @@ const c3=$('#c3');
 function init3(){if(R3)return true;if(!window.THREE){const m=$('#msg3');m.hidden=false;m.textContent='Tampilan 3D belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.';return false}
   const r=new THREE.WebGLRenderer({canvas:c3,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,800);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x77746a,.58));const sun=new THREE.DirectionalLight(0xfff6e8,.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sc.add(sun);sc.add(sun.target);
-  const root=new THREE.Group();sc.add(root);R3={r,sc,cam,sun,root,M:null};resize3();return true}
+  const hemi=new THREE.HemisphereLight(0xffffff,0x77746a,.58);sc.add(hemi);const sun=new THREE.DirectionalLight(0xfff6e8,.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun);sc.add(sun.target);
+  const root=new THREE.Group();sc.add(root);R3={r,sc,cam,sun,hemi,root,M:null,env:{},pm:new THREE.PMREMGenerator(r)};resize3();return true}
 function resize3(){if(!R3)return;const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;R3.r.setSize(r.width,r.height,false);R3.cam.aspect=r.width/Math.max(1,r.height);R3.cam.updateProjectionMatrix();req3()}
 function show3(){if(!init3())return;resize3();dirty3=true;syncR3();req3()}
 const req3=()=>{if(!raf3)raf3=requestAnimationFrame(()=>{raf3=0;render3()})};
@@ -899,28 +916,63 @@ function setCam(){const cam=R3.cam;if(S.walk){cam.position.set(WALK.x,WALK.y,WAL
   else{cam.position.set(orb.tx+orb.rad*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.rad*Math.cos(orb.ph),orb.tz+orb.rad*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz)}}
 function render3(){if(!R3||S.view!=='3d')return;if(dirty3){build3();dirty3=false}setCam();R3.r.render(R3.sc,R3.cam)}
 function snap3(){if(!R3)return null;if(dirty3){build3();dirty3=false}setCam();R3.r.render(R3.sc,R3.cam);try{return c3.toDataURL('image/jpeg',.9)}catch(e){return null}}
-function mat(M,col,glass){const k=col+(glass?'g':'');if(!M.m[k]){M.m[k]=glass?new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:.32,roughness:.1,metalness:.1,depthWrite:false}):new THREE.MeshStandardMaterial({color:col,roughness:.85,metalness:0})}return M.m[k]}
+const lin=c=>{const k=new THREE.Color(c);if(S.r3.real)k.convertSRGBToLinear();return k};
+function mat(M,col,glass){const k=col+(glass?'g':'');if(!M.m[k]){M.m[k]=glass?new THREE.MeshStandardMaterial({color:lin(col),transparent:true,opacity:S.r3.real?.22:.32,roughness:.05,metalness:S.r3.real?.7:.1,depthWrite:false}):new THREE.MeshStandardMaterial({color:lin(col),roughness:.85,metalness:0})}return M.m[k]}
 function box(w,h,d,col,x,y,z,par,M,glass){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,.001),Math.max(h,.001),Math.max(d,.001)),mat(M,col,glass));m.position.set(x,y,z);if(!glass){m.castShadow=true;m.receiveShadow=true}par.add(m);return m}
 function cyl(r1,r2,h,col,x,y,z,par,M,seg=18){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat(M,col));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;par.add(m);return m}
 function ball(r,col,x,y,z,par,M,sy=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(M,col));m.scale.y=sy;m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;par.add(m);return m}
-function slab(r,col,top,th,g,M){if(!r.pts){box(r.w,th,r.h,col,r.x+r.w/2,top-th/2,r.y+r.h/2,g,M);return}const sh=new THREE.Shape();r.pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}),mat(M,col));m.rotation.x=Math.PI/2;m.position.y=top;m.receiveShadow=true;m.castShadow=true;g.add(m)}
+function slab(r,col,top,th,g,M){let m2=null;if(S.r3.real&&!r.col){const T=floorTex(r.floor);if(T){const b=rbb(r),t=T.tex.clone();t.needsUpdate=true;if(r.pts)t.repeat.set(1/T.size,1/T.size);else t.repeat.set(b.w/T.size,b.h/T.size);m2=new THREE.MeshStandardMaterial({map:t,roughness:T.rough,metalness:0});M.m['_t'+Object.keys(M.m).length]=m2}}
+  const mm=m2||mat(M,col);if(!r.pts){const m=box(r.w,th,r.h,col,r.x+r.w/2,top-th/2,r.y+r.h/2,g,M);m.material=mm;return}const sh=new THREE.Shape();r.pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}),mm);m.rotation.x=Math.PI/2;m.position.y=top;m.receiveShadow=true;m.castShadow=true;g.add(m)}
+/* --- tekstur & langit untuk mode realistis --- */
+const TEXC={};
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const FTEX={keramik:['tile',.6,.35],granit:['tile',.6,.3,1],marmer:['marble',.8,.18],motif:['motif',.3,.4],kmandi:['tile',.3,.35],teraso:['terrazzo',1,.45],parket:['wood',1.2,.55],kayugelap:['wood',1.2,.5],semen:['concrete',2,.9],beton:['concrete',2,.9],batualam:['stone',1,.85],karpetl:['carpet',1,1],paving:['paving',1,.9],rumput:['grass',2,1],rumputsintetis:['grass',2,.9,1],koral:['gravel',1,.95]};
+function floorTex(type){const d=FTEX[type];if(!d)return null;if(TEXC[type])return TEXC[type];const [kind,size,rough,var2]=d,N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),R=rng(type.length*977+N),base=(FLOORS[type]||FLOORS.keramik).c;
+  const shade=(col,amt)=>{const k=new THREE.Color(col);k.offsetHSL(0,0,amt);return '#'+k.getHexString()};
+  const speck=(n,a,sz=1.6,light)=>{for(let i=0;i<n;i++){c.fillStyle=(light??R()<.5)?`rgba(255,255,255,${a*R()})`:`rgba(0,0,0,${a*R()})`;c.fillRect(R()*N,R()*N,sz*(.5+R()),sz*(.5+R()))}};
+  c.fillStyle=base;c.fillRect(0,0,N,N);
+  if(kind==='tile'||kind==='motif'){const n=Math.round(1/1*2);const tp=N/2;for(let y=0;y<2;y++)for(let x=0;x<2;x++){c.fillStyle=shade(base,(R()-.5)*.05);c.fillRect(x*tp,y*tp,tp,tp)}if(var2)speck(9000,.18,1.4);else speck(2500,.05,2);
+    if(kind==='motif'){c.strokeStyle=shade(base,-.18);c.lineWidth=5;for(let y=0;y<2;y++)for(let x=0;x<2;x++){c.beginPath();c.arc(x*tp+tp/2,y*tp+tp/2,tp*.3,0,7);c.stroke();c.beginPath();c.moveTo(x*tp,y*tp+tp/2);c.lineTo(x*tp+tp/2,y*tp);c.lineTo(x*tp+tp,y*tp+tp/2);c.lineTo(x*tp+tp/2,y*tp+tp);c.closePath();c.stroke()}}
+    c.strokeStyle=shade(base,-.2);c.lineWidth=4;for(let k=0;k<=2;k++){c.beginPath();c.moveTo(k*tp,0);c.lineTo(k*tp,N);c.stroke();c.beginPath();c.moveTo(0,k*tp);c.lineTo(N,k*tp);c.stroke()}}
+  else if(kind==='marble'){speck(1500,.04,3);c.lineWidth=1.5;for(let v=0;v<9;v++){c.strokeStyle=`rgba(120,120,125,${.15+R()*.25})`;c.beginPath();let x=R()*N,y=0;c.moveTo(x,y);while(y<N){x+=(R()-.5)*60;y+=20+R()*30;c.lineTo(x,y)}c.stroke()}c.strokeStyle=shade(base,-.12);c.lineWidth=2;c.strokeRect(1,1,N-2,N-2)}
+  else if(kind==='wood'){const rows=6,rh=N/rows;for(let r=0;r<rows;r++){const off=R()*N;for(let seg=-1;seg<2;seg++){const x0=off+seg*N*.75;c.fillStyle=shade(base,(R()-.5)*.12);c.fillRect(x0,r*rh,N*.75,rh);c.strokeStyle='rgba(60,35,15,.35)';c.lineWidth=2;c.strokeRect(x0,r*rh,N*.75,rh)}
+      for(let g=0;g<14;g++){c.strokeStyle=`rgba(70,40,20,${.08+R()*.12})`;c.lineWidth=1;c.beginPath();const y=r*rh+R()*rh;c.moveTo(0,y);for(let x=0;x<=N;x+=32)c.lineTo(x,y+Math.sin(x/40+g)*2);c.stroke()}}}
+  else if(kind==='paving'){const bw=N/5,bh=N/10;for(let r=0;r<10;r++)for(let k=-1;k<6;k++){const x=k*bw+(r%2)*bw/2;c.fillStyle=shade(base,(R()-.5)*.14);c.fillRect(x+2,r*bh+2,bw-4,bh-4)}c.globalCompositeOperation='source-over';speck(4000,.12,1.5)}
+  else if(kind==='grass'){c.fillStyle=shade(base,var2?.02:-.04);c.fillRect(0,0,N,N);for(let i=0;i<(var2?9000:7000);i++){const x=R()*N,y=R()*N,l=3+R()*7;c.strokeStyle=shade(base,(R()-.5)*(var2?.16:.3));c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*3,y-l);c.stroke()}}
+  else if(kind==='gravel'){for(let i=0;i<2600;i++){c.fillStyle=shade(base,(R()-.5)*.35);c.beginPath();c.ellipse(R()*N,R()*N,3+R()*5,2+R()*4,R()*3,0,7);c.fill()}}
+  else if(kind==='stone'){for(let i=0;i<14;i++){c.fillStyle=shade(base,(R()-.5)*.18);c.beginPath();const cx=R()*N,cy=R()*N,rr=50+R()*60;for(let a=0;a<7;a++){const an=a/7*6.283,q=rr*(.7+R()*.4);a?c.lineTo(cx+Math.cos(an)*q,cy+Math.sin(an)*q):c.moveTo(cx+Math.cos(an)*q,cy+Math.sin(an)*q)}c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3;c.stroke()}speck(3000,.1,2)}
+  else if(kind==='terrazzo'){for(let i=0;i<2200;i++){c.fillStyle=['#8f8a80','#ffffff','#b9a98f','#6d6d69','#c9b79c'][Math.floor(R()*5)];c.beginPath();c.ellipse(R()*N,R()*N,1+R()*4,1+R()*3,R()*3,0,7);c.fill()}}
+  else if(kind==='concrete'){speck(14000,.08,2);for(let i=0;i<30;i++){c.fillStyle=`rgba(0,0,0,${R()*.04})`;c.beginPath();c.arc(R()*N,R()*N,20+R()*60,0,7);c.fill()}}
+  else if(kind==='carpet'){speck(20000,.1,1.2)}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R3.r.capabilities.getMaxAnisotropy());return TEXC[type]={tex:t,size,rough}}
+const TIMES={pagi:{n:'Pagi',el:22,az:90,sun:'#ffd8a8',si:1.45,sky:['#8fb7e8','#f6dcc0'],hs:'#c7dbff',hg:'#8a7a60',hi:.22,ex:.9},siang:{n:'Siang',el:62,az:150,sun:'#fff4e2',si:1.55,sky:['#5f95d8','#dbe8f5'],hs:'#cfe0ff',hg:'#8d8570',hi:.25,ex:.85},sore:{n:'Sore',el:16,az:270,sun:'#ffb06a',si:1.4,sky:['#6f86b8','#f5b880'],hs:'#f0c8a0',hg:'#7a6450',hi:.18,ex:.95},malam:{n:'Malam',el:55,az:200,sun:'#9fb4ff',si:.18,sky:['#0b1426','#28324a'],hs:'#3a4a70',hg:'#1a1a1a',hi:.06,ex:1.1}};
+function skyTex(time){const T=TIMES[time],cv=document.createElement('canvas');cv.width=16;cv.height=256;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,T.sky[0]);g.addColorStop(.55,T.sky[1]);g.addColorStop(1,T.sky[1]);c.fillStyle=g;c.fillRect(0,0,16,256);if(time==='malam'){c.fillStyle='#fff';for(let i=0;i<40;i++)c.fillRect(Math.random()*16,Math.random()*120,.6,.6)}const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t}
+function envFor(time){if(R3.env[time])return R3.env[time];const s2=new THREE.Scene(),sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:skyTex(time),side:THREE.BackSide}));s2.add(sky);const gnd=new THREE.Mesh(new THREE.CircleGeometry(49,32),new THREE.MeshBasicMaterial({color:TIMES[time].hg}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-1;s2.add(gnd);const rt=R3.pm.fromScene(s2,.02);return R3.env[time]={env:rt.texture,bg:skyTex(time)}}
 function build3(){
-  const {root,sc,sun}=R3;
-  if(R3.M){root.traverse(o=>{if(o.geometry)o.geometry.dispose()});Object.values(R3.M.m).forEach(m=>m.dispose())}
+  const {root,sc,sun,hemi,r}=R3,real=S.r3.real,T=TIMES[S.r3.time]||TIMES.siang;
+  if(R3.M){root.traverse(o=>{if(o.geometry)o.geometry.dispose()});Object.values(R3.M.m).forEach(m=>{if(m.map&&!Object.values(TEXC).some(t=>t.tex===m.map))m.map.dispose();m.dispose()})}
   while(root.children.length)root.remove(root.children[0]);
-  const M={m:{}};R3.M=M;sc.background=new THREE.Color(COL.canvas);
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:new THREE.Color(COL.ground),roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.y=-.03;gr.receiveShadow=true;root.add(gr);M.m._g=gr.material;
-  if(P.lot.on){const l=P.lot;box(l.w,.01,l.d,COL.dark?'#4a5640':'#b7c69a',l.x+l.w/2,-.02,l.y+l.d/2,root,M)}
-  const ev=elevs(),show=P.floors.map((f,i)=>i).filter(i=>S.r3.all||i===P.cur);let bb=null,topY=0;
+  r.outputEncoding=real?THREE.sRGBEncoding:THREE.LinearEncoding;r.toneMapping=real?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;r.toneMappingExposure=real?T.ex:1;sun.shadow.mapSize.set(real?4096:2048,real?4096:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+  const M={m:{}};R3.M=M;
+  if(real){const E=envFor(S.r3.time);sc.background=E.bg;sc.environment=E.env;hemi.color.set(T.hs).convertSRGBToLinear();hemi.groundColor.set(T.hg).convertSRGBToLinear();hemi.intensity=T.hi;sun.color.set(T.sun).convertSRGBToLinear();sun.intensity=T.si}
+  else{sc.background=new THREE.Color(COL.canvas);sc.environment=null;hemi.color.set('#ffffff');hemi.groundColor.set('#77746a');hemi.intensity=.58;sun.color.set('#fff6e8');sun.intensity=.72}
+  let gm;if(real){const G=floorTex('rumput'),t=G.tex.clone();t.needsUpdate=true;t.repeat.set(200,200);gm=new THREE.MeshStandardMaterial({map:t,color:lin('#9fb886'),roughness:1})}else gm=new THREE.MeshStandardMaterial({color:new THREE.Color(COL.ground),roughness:1});
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),gm);gr.rotation.x=-Math.PI/2;gr.position.y=-.03;gr.receiveShadow=true;root.add(gr);M.m._g=gm;
+  if(P.lot.on){const l=P.lot;box(l.w,.01,l.d,real?'#b9c39a':(COL.dark?'#4a5640':'#b7c69a'),l.x+l.w/2,-.02,l.y+l.d/2,root,M)}
+  const ev=elevs(),show=P.floors.map((f,i)=>i).filter(i=>S.r3.all||i===P.cur);let bb=null,topY=0;const lamps=[];
   for(const i of show){const f=P.floors[i],base=ev[i],g=new THREE.Group();root.add(g);
-    for(const r of f.rooms){if(r.floor==='void')continue;const col=r.col||(FLOORS[r.floor]||FLOORS.keramik).c;if(base>.01)slab(r,col,base,.15,g,M);else slab(r,col,.05,.05,g,M)}
+    for(const rm of f.rooms){if(rm.floor==='void')continue;const col=rm.col||(FLOORS[rm.floor]||FLOORS.keramik).c;if(base>.01)slab(rm,col,base,.15,g,M);else slab(rm,col,.05,.05,g,M)}
     for(const w of f.walls)wall3D(w,f,base,g,M);
-    for(const it of f.items)item3D(it,base,g,M);
+    for(const it of f.items){item3D(it,base,g,M);if(['tl','lampugantung','lampuberdiri','lamputaman'].includes(it.k))lamps.push({x:it.x,z:it.y,y:base+Math.min((it.z||0)+(it.h||0)-.05,f.h-.2),warm:1})}
+    if(real&&S.r3.time==='malam')for(const rm of f.rooms){if(['void','rumput','paving','rumputsintetis','koral'].includes(rm.floor))continue;if(f.items.some(it=>['tl','lampugantung'].includes(it.k)&&rin(it.x,it.y,rm)))continue;const [cx,cz]=rcent(rm);lamps.push({x:cx,z:cz,y:base+f.h-.35})}
     const b=bbox(f,false);if(b){bb=bb?{x:Math.min(bb.x,b.x),y:Math.min(bb.y,b.y),x2:Math.max(bb.x2,b.x+b.w),y2:Math.max(bb.y2,b.y+b.h)}:{x:b.x,y:b.y,x2:b.x+b.w,y2:b.y+b.h}}
     topY=Math.max(topY,base+f.h)}
+  if(real&&S.r3.time==='malam')lamps.slice(0,14).forEach(l=>{const pl=new THREE.PointLight(0xffd29a,1.1,6,2);pl.position.set(l.x,l.y,l.z);root.add(pl);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xfff2d0}));bulb.position.copy(pl.position);root.add(bulb)});
   if(S.r3.roof&&bb)roof(bb,topY,root,M);
   const cx=bb?(bb.x+bb.x2)/2:5,cz=bb?(bb.y+bb.y2)/2:5,sz=bb?Math.max(bb.x2-bb.x,bb.y2-bb.y,8):10;
-  sun.position.set(cx+sz*.7,sz*1.4+topY,cz-sz*.9);sun.target.position.set(cx,0,cz);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-sz*1.1;sc2.right=sc2.top=sz*1.1;sc2.near=.5;sc2.far=sz*5+topY*2;sc2.updateProjectionMatrix();
+  if(real){const n=(P.north||0)*D2R,az=T.az*D2R,el=T.el*D2R,ex=Math.cos(n),ez=Math.sin(n),nx=Math.sin(n),nz=-Math.cos(n),dx=Math.sin(az)*ex+Math.cos(az)*nx,dz=Math.sin(az)*ez+Math.cos(az)*nz,D=sz*2.2;sun.position.set(cx+dx*Math.cos(el)*D,Math.sin(el)*D+topY,cz+dz*Math.cos(el)*D)}
+  else sun.position.set(cx+sz*.7,sz*1.4+topY,cz-sz*.9);
+  sun.target.position.set(cx,0,cz);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-sz*1.2;sc2.right=sc2.top=sz*1.2;sc2.near=.5;sc2.far=sz*6+topY*2;sc2.updateProjectionMatrix();
   R3.bb={cx,cz,sz,topY,z0:bb?bb.y:0};if(!fitted){fit3(true);fitted=true}
 }
 function fit3(noReq){const b=R3&&R3.bb;if(!b)return;orb.tx=b.cx;orb.tz=b.cz;orb.ty=Math.min(b.topY/2,3);orb.rad=b.sz*1.75+b.topY;orb.th=2.35;orb.ph=.95;if(S.walk)setWalk(false);if(!noReq)req3()}
@@ -1025,7 +1077,7 @@ function roof(bb,y,root,M){const R=P.roof;if(R.type==='none')return;const o=R.ov
   const Q=(u,yy,v)=>alongX?[u,yy,v]:[v,yy,u],tris=[],T=(a,b,c)=>tris.push(...a,...b,...c);
   if(R.type==='pelana'||R.type==='perisai'){const hh=R.type==='perisai'?Math.min(half,(u1-u0)/2):0,A=Q(u0,y,v0),B=Q(u1,y,v0),F=Q(u1,y,v1),E=Q(u0,y,v1),C=Q(u1-hh,y+r,vm),D=Q(u0+hh,y+r,vm);T(A,B,C);T(A,C,D);T(E,D,C);T(E,C,F);T(A,D,E);T(B,F,C)}
   else{const rr=(v1-v0)*t*.5,A=Q(u0,y+rr,v0),B=Q(u1,y+rr,v0),F=Q(u1,y,v1),E=Q(u0,y,v1),A0=Q(u0,y,v0),B0=Q(u1,y,v0);T(A,B,F);T(A,F,E);T(A0,A,E);T(B0,F,B);T(A0,B0,B);T(A0,B,A)}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(tris,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.8,side:THREE.DoubleSide}));M.m._roof=m.material;m.castShadow=true;root.add(m)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(tris,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:lin(col),roughness:.8,side:THREE.DoubleSide}));M.m._roof=m.material;m.castShadow=true;root.add(m)}
 // orbit & jalan
 const p3=new Map();let pin3=null;
 c3.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1051,8 +1103,16 @@ wp.addEventListener('contextmenu',e=>e.preventDefault());
 $('#r3bar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;
   if(r==='reset'){fit3();return}
   if(r==='walk'){setWalk(!S.walk);return}
-  if(r==='png'){render3();c3.toBlob(bl=>{if(bl)download(fileName(' 3D.png'),bl)},'image/png');return}
-  S.r3[r]=!S.r3[r];syncR3();dirty3=true;req3()});
+  if(r==='hd'){photoHD();return}
+  if(r==='glb'){exportGLB();return}
+  S.r3[r]=!S.r3[r];saveR3();syncR3();dirty3=true;req3()});
+$('#r3time').addEventListener('change',e=>{S.r3.time=e.target.value;if(!S.r3.real){S.r3.real=true;syncR3()}saveR3();dirty3=true;req3()});
+function saveR3(){try{localStorage.setItem('rr-r3',JSON.stringify({real:S.r3.real,time:S.r3.time}))}catch(e){}}
+function photoHD(){if(!R3)return;if(dirty3){build3();dirty3=false}const r=R3.r,pr=r.getPixelRatio(),rc=stage.getBoundingClientRect(),k=clamp(2800/Math.max(rc.width,1),1,3);toast('Menyiapkan foto HD…');r.setPixelRatio(k);r.setSize(rc.width,rc.height,false);setCam();r.render(R3.sc,R3.cam);c3.toBlob(bl=>{r.setPixelRatio(pr);r.setSize(rc.width,rc.height,false);req3();if(bl)download(fileName(' - foto 3D '+(TIMES[S.r3.time]||TIMES.siang).n.toLowerCase()+'.png'),bl)},'image/png')}
+async function exportGLB(){if(!R3)return;toast('Menyiapkan model 3D…');try{await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js',()=>THREE.GLTFExporter)}catch(e){toast('Pengekspor 3D tidak bisa dimuat. Periksa internet.');return}
+  if(dirty3){build3();dirty3=false}new THREE.GLTFExporter().parse(R3.root,async res=>{const blob=new Blob([res],{type:'model/gltf-binary'});
+    if(IN_CLAUDE){try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);const z=new JSZip();z.file(fileName('.glb'),blob);download(fileName(' - model 3D.zip'),await z.generateAsync({type:'blob'}))}catch(e){toast('File model 3D tidak bisa dibuat.')}}
+    else download(fileName('.glb'),blob)},{binary:true,onlyVisible:true})}
 
 /* ---------- ringkasan ---------- */
 function stats(f){const rooms=f.rooms.filter(r=>r.floor!=='void'),area=rooms.reduce((a,r)=>a+rarea(r),0),built=f.rooms.filter(r=>!['void','rumput','paving'].includes(r.floor)).reduce((a,r)=>a+rarea(r),0);let wl=0,wa=0,oa=0;
