@@ -54,7 +54,7 @@ button{cursor:pointer}
   <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 12 13 4l10 8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M6 11v11h14V11" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="11" y="15" width="4" height="7" fill="#ffe600" stroke="currentColor" stroke-width="1.6"/></svg>Rancang Rumah</div>
   <input id="pname" aria-label="Nama proyek" autocomplete="off">
   <nav class="views" id="views"><button data-v="2d" class="on">Denah 2D</button><button data-v="3d">Tampilan 3D</button><button data-v="sum">Ringkasan</button></nav>
-  <div class="hact"><span id="status"></span><button class="ib" id="install" hidden title="Pasang aplikasi" aria-label="Pasang aplikasi" style="width:auto;padding:0 10px;font-weight:600;font-size:13px">Pasang</button>
+  <div class="hact"><span id="status"></span><button class="ib" id="install" hidden title="Pasang aplikasi" aria-label="Pasang aplikasi" style="width:auto;padding:0 10px;font-weight:600;font-size:13px">Pasang</button><button class="ib lb" id="libbtn" title="Desain saya" aria-label="Desain saya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Desain saya</span></button>
     <button class="ib" id="undo" title="Batalkan (Ctrl+Z)" aria-label="Batalkan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="redo" title="Ulangi (Ctrl+Y)" aria-label="Ulangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   </div>
@@ -188,6 +188,30 @@ button{cursor:pointer}
 .cost .in{width:220px}
 .small{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+.ib.lb{width:auto;padding:0 11px;gap:6px;display:flex;font-weight:600;font-size:13.5px}
+.lib{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto}
+.libin{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.libhead{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.lib h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0}
+.libhead p,.libnote{color:var(--mute);margin:4px 0 0;font-size:14px}
+.libacts{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 20px}
+.libacts button,.libacts label{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 13px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center}
+.libacts .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.card.cur{box-shadow:0 0 0 3px var(--acc)}
+.card .th{display:grid;place-items:center;width:100%;aspect-ratio:3/2;border:0;border-bottom:1px solid var(--line);padding:0;background:#fff;cursor:pointer}
+.card .th img{width:100%;height:100%;object-fit:contain;display:block}
+.card .th span{color:#888;font-size:13px}
+.cb{padding:12px 14px 14px}
+.cb h3{margin:0 0 4px;font-size:17px;line-height:1.25}
+.cb p{margin:0;color:var(--mute);font-size:13px}
+.badge{display:inline-block;margin-top:7px;background:var(--acc);color:#111;font-size:12px;font-weight:700;border-radius:4px;padding:2px 7px}
+.cb .btns{margin-top:10px}
+.steps{padding-left:20px;font-size:13.5px;color:var(--mute);margin:6px 0 10px}.steps li{margin:4px 0}.steps a{color:var(--ink)}
+.panel input[type=password]{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:8px;font-size:16px}
+#mextra .fld.w{grid-template-columns:1fr}#mextra input[type=text]{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:9px;font-size:16px}
+@media(max-width:860px){.ib.lb span{display:none}}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.4);display:grid;place-items:center;z-index:20;padding:20px}
 .modal>div{background:var(--bg);border-radius:12px;padding:20px;max-width:400px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
 .modal p{margin:0 0 16px;font-size:15.5px}
@@ -195,6 +219,10 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
+<div class="lib" id="lib" hidden role="dialog" aria-label="Desain saya"><div class="libin"><div class="libhead"><div><h2>Desain saya</h2><p id="libcount"></p></div><button class="btn" data-l="close">Tutup</button></div>
+<p class="libnote">Setiap desain tersimpan otomatis saat kamu mengubahnya. Ketuk gambar denah untuk membukanya.</p><p class="libnote" id="libsync"></p>
+<div class="libacts"><button class="pri" data-l="new">+ Desain baru</button><button data-l="t36">Dari contoh tipe 36</button><button data-l="kios">Dari contoh rumah kios</button><label>Buka file proyek (.json)<input type="file" accept=".json,application/json" id="libopen" hidden></label></div>
+<div class="libgrid" id="libgrid"></div></div></div>
 <div class="modal" id="modal" hidden><div role="dialog" aria-modal="true"><p id="mtext"></p><div id="mextra"></div><div class="btns"><button id="mno">Batal</button><button id="myes" class="pri">Ya</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <span id="probe" hidden></span>
@@ -367,23 +395,36 @@ function commit(){const s=snap();if(s===HIST[HI]){refresh();return}HIST=HIST.sli
 function restore(i){HI=i;const cur=P.cur;P=normalize(JSON.parse(HIST[HI]));if(cur<P.floors.length)P.cur=cur;P.savedAt=Date.now();if(!getSel())S.sel=null;persist();refresh()}
 const undo=()=>{if(HI>0)restore(HI-1)},redo=()=>{if(HI<HIST.length-1)restore(HI+1)};
 function updUndo(){$('#undo').disabled=HI<=0;$('#redo').disabled=HI>=HIST.length-1}
-const LS='rancang-rumah-v1';
-let dbDoc=null,dbAt=0,dbTimer=0,dbBusy=false,dbAgain=false;
-function persist(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}status(dbDoc?'Menyimpan…':'Tersimpan di perangkat ini');if(dbDoc){clearTimeout(dbTimer);dbTimer=setTimeout(dbWrite,1500)}}
-async function dbWrite(){if(!dbDoc)return;if(dbBusy){dbAgain=true;return}dbBusy=true;try{await dbDoc.set({json:JSON.stringify(P),at:P.savedAt,name:P.name});dbAt=P.savedAt;status('Tersimpan di akunmu')}catch(e){status('Tersimpan di browser ini')}dbBusy=false;if(dbAgain){dbAgain=false;dbWrite()}}
+const LS='rancang-rumah-v1',LSI='rancang-rumah-daftar',LSC='rancang-rumah-aktif',LSP=id=>'rancang-rumah-p-'+id;
+let LIST=[];try{LIST=JSON.parse(localStorage.getItem(LSI))||[]}catch(e){LIST=[]}
+const saveList=()=>{try{localStorage.setItem(LSI,JSON.stringify(LIST))}catch(e){}};
+function loadProj(id){try{const d=JSON.parse(localStorage.getItem(LSP(id)));return d&&d.floors&&d.floors.length?normalize(d):null}catch(e){return null}}
+function projArea(p){return p.floors.reduce((a,f)=>a+f.rooms.filter(r=>r.floor!=='void').reduce((b,r)=>b+rarea(r),0),0)}
+function upsert(p,thumb){let e=LIST.find(x=>x.id===p.id);if(!e){e={id:p.id};LIST.unshift(e)}Object.assign(e,{name:p.name,at:p.savedAt||e.at||Date.now(),area:projArea(p),fl:p.floors.length});if(thumb)e.thumb=thumb;LIST.sort((a,b)=>(b.at||0)-(a.at||0));saveList();return e}
+function storeProj(p,cur=true){try{localStorage.setItem(LSP(p.id),JSON.stringify(p));if(cur)localStorage.setItem(LSC,p.id);return true}catch(e){toast('Memori browser penuh. Hapus desain lama atau simpan sebagai file .json.');return false}}
+let dbCol=null,dbReady=false,dbTimer=0,dbBusy=false,dbAgain=false,thumbT=0;
+function persist(){if(!P.id)P.id=uid();storeProj(P);upsert(P);clearTimeout(thumbT);thumbT=setTimeout(()=>{upsert(P,thumbOf(P));if(dbReady)schedDB();if(S.libOpen)renderLib()},900);status(dbReady?'Menyimpan…':'Tersimpan di perangkat ini');if(dbReady)schedDB();ghSched()}
+function schedDB(){clearTimeout(dbTimer);dbTimer=setTimeout(dbWrite,1500)}
+async function dbPut(p){await dbCol.doc('p_'+p.id).set({json:JSON.stringify(p),at:p.savedAt||0,name:p.name});await dbCol.doc('daftar').set({json:JSON.stringify(LIST)})}
+async function dbWrite(){if(!dbReady)return;if(dbBusy){dbAgain=true;return}dbBusy=true;try{await dbPut(P);status('Tersimpan di akunmu')}catch(e){status('Tersimpan di perangkat ini')}dbBusy=false;if(dbAgain){dbAgain=false;dbWrite()}}
+async function dbDelete(id){if(!dbReady)return;try{await dbCol.doc('p_'+id).delete();await dbCol.doc('daftar').set({json:JSON.stringify(LIST)})}catch(e){}}
 function status(t){$('#status').textContent=t}
 async function initDB(){
   if(!window.claude||!claude.use)return;
   try{
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
-    const id=await user.id();if(!id)return;
-    const doc=db.collection('data/users/'+id).doc('proyek');
-    let timer;const to=new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error('timeout')),10000)});
-    const sn=await Promise.race([doc.get(),to]);clearTimeout(timer);
-    const d=sn.exists?sn.data():null;dbAt=d&&d.at||0;
-    if(d&&d.json&&dbAt>(P.savedAt||0)){try{const np=JSON.parse(d.json);if(np&&np.floors&&np.floors.length){P=normalize(np);S.sel=null;try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}resetHist();fit();refresh();toast('Proyek dimuat dari akunmu')}}catch(e){}}
-    dbDoc=doc;status('Tersimpan di akunmu');
-    if((P.savedAt||0)>dbAt)dbWrite();
+    const id=await user.id();if(!id)return;const col=db.collection('data/users/'+id);
+    const TO=pr=>{let t;return Promise.race([pr,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),10000)})]).finally(()=>clearTimeout(t))};
+    const ls=await TO(col.doc('daftar').get());let remote=[];
+    if(ls.exists){try{remote=JSON.parse(ls.data().json)||[]}catch(e){}}
+    else{const old=await TO(col.doc('proyek').get());if(old.exists){try{const d=old.data(),np=normalize(JSON.parse(d.json));np.id=np.id||'desain-lama';np.savedAt=d.at||np.savedAt||1;if(!LIST.find(x=>x.id===np.id)){storeProj(np,false);upsert(np,thumbOf(np))}}catch(e){}}}
+    let cur=null;
+    for(const r of remote){if(!r||!r.id)continue;const l=LIST.find(x=>x.id===r.id);if(!l||(r.at||0)>(l.at||0)){const sn=await TO(col.doc('p_'+r.id).get());if(sn.exists){try{const np=normalize(JSON.parse(sn.data().json));np.id=r.id;storeProj(np,false);upsert(np,typeof r.thumb==='string'&&r.thumb.startsWith('data:image/')?r.thumb:thumbOf(np));if(np.id===P.id)cur=np}catch(e){}}}}
+    dbCol=col;dbReady=true;
+    if(cur&&(cur.savedAt||0)>(P.savedAt||0)){P=cur;S.sel=null;resetHist();fit();refresh();toast('Desain diperbarui dari akunmu')}
+    for(const l of LIST){const r=remote.find(x=>x&&x.id===l.id);if(!r||(l.at||0)>(r.at||0)){const p=loadProj(l.id);if(p&&p.savedAt)try{await col.doc('p_'+p.id).set({json:JSON.stringify(p),at:p.savedAt,name:p.name})}catch(e){}}}
+    if(LIST.length)try{await col.doc('daftar').set({json:JSON.stringify(LIST)})}catch(e){}
+    status('Tersimpan di akunmu');if(S.libOpen)renderLib();
   }catch(e){}
 }
 let DL=null;
@@ -396,7 +437,7 @@ const fileName=ext=>(P.name||'rumah').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().r
 
 /* ---------- ui helpers ---------- */
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
-function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.name]=i.value}else v[i.name]=parseFloat(String(i.value).replace(',','.'))})}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
+function ask(msg,yes='Ya',extra=''){return new Promise(res=>{$('#mtext').textContent=msg;$('#mextra').innerHTML=extra;$('#myes').textContent=yes;const m=$('#modal');m.hidden=false;const fi=$('#mextra input');(fi||$('#myes')).focus();const done=v=>{if(v&&extra){v={};document.querySelectorAll('#mextra input').forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.name]=i.value}else if(i.type==='text')v[i.name]=i.value.trim();else v[i.name]=parseFloat(String(i.value).replace(',','.'))})}m.hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false)})}
 
 /* ---------- kanvas 2D ---------- */
 const c2=$('#c2'),ctx=c2.getContext('2d'),stage=$('#stage');
@@ -473,6 +514,12 @@ function draw2D(c,W,H,v,o){
   if(S.tool==='furn'&&h&&!S.drag){const k=catOf(S.place),st=S.step,x=Math.round(h.x/st)*st,y=Math.round(h.y/st)*st;c.globalAlpha=.55;const it={...k,x,y,rot:0};if(k.s==='point')drawPoint(c,it,X(x),Y(y),C,false);else drawItem(c,it,X(x),Y(y),s,C,false);c.globalAlpha=1}
   const nice=[.5,1,2,5,10,20,50].find(m=>m*s>=70)||50,bx=W/2-nice*s/2,by=H-26;c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.moveTo(bx,by-5);c.lineTo(bx,by);c.lineTo(bx+nice*s,by);c.lineTo(bx+nice*s,by-5);c.stroke();c.fillStyle=C.ink;c.font='600 11.5px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fm(nice,nice<1?1:0)+' m',W/2,by-11);
 }
+function thumbOf(p){try{const f=p.floors[0];let bb=bbox(f,false);if(p.lot&&p.lot.on){const l=p.lot,b=bb||{x:l.x,y:l.y,w:l.w,h:l.d},x0=Math.min(b.x,l.x),y0=Math.min(b.y,l.y);bb={x:x0,y:y0,w:Math.max(b.x+b.w,l.x+l.w)-x0,h:Math.max(b.y+b.h,l.y+l.d)-y0}}if(!bb||bb.w<=0||bb.h<=0)return '';
+  const W=240,H=160,pad=10,s=Math.min((W-2*pad)/bb.w,(H-2*pad)/bb.h),ox=(W-bb.w*s)/2-bb.x*s,oy=(H-bb.h*s)/2-bb.y*s,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),X=x=>ox+x*s,Y=y=>oy+y*s;c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+  if(p.lot&&p.lot.on){c.strokeStyle='#2f7a3c';c.setLineDash([2,3]);c.strokeRect(X(p.lot.x),Y(p.lot.y),p.lot.w*s,p.lot.d*s);c.setLineDash([])}
+  for(const r of f.rooms){if(r.floor==='void')continue;pathPts(c,rpts(r),X,Y);c.fillStyle=r.col||(FLOORS[r.floor]||FLOORS.keramik).c;c.fill()}
+  c.strokeStyle='#1b1b1a';c.lineCap='square';for(const w of f.walls){c.lineWidth=Math.max(1.2,w.t*s);c.beginPath();c.moveTo(X(w.x1),Y(w.y1));c.lineTo(X(w.x2),Y(w.y2));c.stroke()}
+  return cv.toDataURL('image/jpeg',.72)}catch(e){return ''}}
 function anchor(){if(S.tool==='wall')return S.chain;if(S.tool==='dim')return S.dimA;if(S.tool==='room'&&S.poly){const l=S.poly[S.poly.length-1];return {x:l[0],y:l[1]}}return null}
 function north(c,x,y,deg,C){c.save();c.translate(x,y);c.rotate(deg*D2R);c.lineWidth=1.5;c.strokeStyle=C.ink;c.fillStyle=C.canvas;c.beginPath();c.arc(0,0,17,0,7);c.fill();c.stroke();c.fillStyle=C.ink;c.beginPath();c.moveTo(0,-14);c.lineTo(6,7);c.lineTo(0,3);c.lineTo(-6,7);c.closePath();c.fill();c.restore();c.fillStyle=C.ink;c.font='700 11px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('U',x+Math.sin(deg*D2R)*28,y-Math.cos(deg*D2R)*28)}
 function tag(c,t,x,y){c.font='700 12px "Hanken Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(t).width;c.fillStyle='#111';c.beginPath();c.roundRect?c.roundRect(x-tw/2-7,y-11,tw+14,22,6):c.rect(x-tw/2-7,y-11,tw+14,22);c.fill();c.fillStyle='#ffe600';c.fillText(t,x,y+.5)}
@@ -668,6 +715,7 @@ document.addEventListener('keydown',e=>{
   if(mod&&k==='d'){e.preventDefault();act('dup');return}
   if(mod&&k==='c'){if(S.sel){e.preventDefault();act('copy')}return}
   if(mod&&k==='v'){if(S.clip){e.preventDefault();paste()}return}
+  if(mod&&k==='s'){e.preventDefault();P.savedAt=P.savedAt||Date.now();persist();toast('Desain tersimpan. Lihat semua di "Desain saya".');return}
   if(mod)return;
   if(S.view!=='2d')return;
   if(k===' '){spaceDown=true;e.preventDefault();return}
@@ -733,7 +781,7 @@ function projHTML(){const f=F(),ev=elevs()[P.cur],area=f.rooms.filter(r=>r.floor
   <details><summary>Atap</summary><label class="fld w"><span>Jenis atap</span>${sel_('roofType',RT,R.type)}</label>${num('Kemiringan','roofPitch',R.pitch,'deg',1,5)}${num('Overstek (tritisan)','roofOver',R.over,'m',.1)}<h4>Warna atap</h4>${swc(ROOFC,R.color,'roofc','roofColor')}<p>Atap tampil di Tampilan 3D (tombol Atap).</p></details>
   <details><summary>Tampilan & lapisan</summary>${lc('grid','Garis kotak (grid)')}${lc('items','Perabot')}${lc('points','Titik listrik & air')}${lc('dims','Garis ukur')}${lc('notes','Catatan')}${lc('lot','Batas tanah')}${lc('bg','Gambar latar')}<label class="chk"><input type="checkbox" data-f="showDim" ${S.showDim?'checked':''}>Ukuran dinding</label><label class="fld"><span>Langkah snap</span><select data-f="step">${[[.05,'5 cm'],[.1,'10 cm'],[.25,'25 cm'],[.5,'50 cm']].map(([v,n])=>`<option value="${v}" ${v===S.step?'selected':''}>${n}</option>`).join('')}</select></label></details>
   <details${S.bg?' open':''}><summary>Gambar latar (jiplak sketsa)</summary><p>Masukkan foto sketsa denah atau gambar dari arsitek, lalu jiplak dindingnya. Gambar hanya tersimpan di browser ini.</p><input type="file" accept="image/*" data-f="bgfile">${S.bg?num('Lebar gambar sebenarnya','bgW',S.bg.w,'m',.1,.5)+num('Geser ke kanan','bgX',S.bg.x,'m',.1,-500)+num('Geser ke bawah','bgY',S.bg.y,'m',.1,-500)+`<label class="fld w"><span>Transparansi</span><input type="range" data-f="bgOp" min="0.1" max="1" step="0.05" value="${S.bg.op}"></label><div class="btns"><button data-a="bgclear" class="dan">Hapus gambar latar</button></div>`:''}</details>
-  <details><summary>Proyek & template</summary><div class="btns"><button data-a="tpl" data-v="blank">Mulai dari kosong</button><button data-a="tpl" data-v="t36">Contoh rumah tipe 36</button><button data-a="tpl" data-v="kios">Contoh rumah kios mezanin</button></div></details>
+  <details open><summary>Desain</summary><p>Desain tersimpan otomatis setiap ada perubahan. Buka <b>Desain saya</b> untuk melihat, membuka atau menghapus desain lain.</p><div class="btns"><button data-a="lib" class="pri">Desain saya</button><button data-a="tpl" data-v="blank">+ Desain baru</button><button data-a="saveas">Simpan sebagai salinan</button></div><h4>Mulai dari contoh (jadi desain baru)</h4><div class="btns"><button data-a="tpl" data-v="t36">Rumah tipe 36</button><button data-a="tpl" data-v="kios">Rumah kios mezanin</button></div></details>${syncHTML()}
   <details><summary>Pintasan keyboard</summary><div class="keys"><kbd>V</kbd> pilih <kbd>D</kbd> dinding <kbd>R</kbd> ruangan <kbd>P</kbd> pintu <kbd>J</kbd> jendela <kbd>F</kbd> perabot <kbd>U</kbd> ukur <kbd>C</kbd> catatan <kbd>T</kbd> putar 90° <kbd>Shift T</kbd> putar 15° <kbd>Panah</kbd> geser <kbd>Del</kbd> hapus <kbd>Ctrl Z</kbd> batal <kbd>Ctrl C</kbd>/<kbd>Ctrl V</kbd> salin-tempel <kbd>Ctrl D</kbd> duplikat <kbd>Spasi</kbd>+seret geser denah</div></details>`}
 const conv=(v,u)=>u==='cm'?v/100:v;
 const panel=$('#panel');
@@ -766,9 +814,12 @@ async function act(a,v){
   const s=getSel(),f=F();
   if(a==='cat'){S.place=v;renderPanel();return}
   if(a==='cg'){S.cg=v;S.q='';renderPanel();return}
-  if(a==='tpl'){if(v==='blank'){const r=await ask('Proyek baru. Berapa ukuran tanahmu? Batasnya akan muncul sebagai garis titik-titik di denah. (Proyek sekarang masih bisa dikembalikan dengan Ctrl+Z.)','Buat proyek',lotInputs(P.lot.w||6,P.lot.d||15));if(!r)return;const np=blank();np.lot={...np.lot,on:true,w:Math.max(1,r.w||6),d:Math.max(1,r.d||15)};P={...np,savedAt:P.savedAt}}
-    else{const [nm,gen]=TPL[v];if(!await ask(`Muat contoh "${nm}"? Proyek sekarang akan diganti (masih bisa dikembalikan dengan Ctrl+Z).`,'Muat contoh'))return;P={...gen(),savedAt:P.savedAt}}
-    S.sel=null;S.r3.roof=false;fitted=false;syncR3();commit();fit();panel.scrollTop=0;return}
+  if(a==='tpl'){if(v==='blank')newDesign();else switchTo(TPL[v][1](),true);return}
+  if(a==='lib'){openLib();return}
+  if(a==='ghconnect'){ghConnect(($('#ghtok')||{}).value||'');return}
+  if(a==='ghsync'){ghSync(true);return}
+  if(a==='ghoff'){if(await ask('Putuskan sinkron di perangkat ini? Desain yang sudah ada tetap tersimpan di perangkat ini dan di GitHub.','Putuskan')){GH.tok='';GH.gist='';GH.login='';try{['rr-gh-token','rr-gh-gist','rr-gh-login'].forEach(k=>localStorage.removeItem(k))}catch(e){}renderPanel();setSync('')}return}
+  if(a==='saveas'){dupDesign(P.id,true);return}
   if(a==='delfloor'){if(P.floors.length>1&&await ask(`Hapus ${f.name} beserta isinya?`,'Hapus')){P.floors.splice(P.cur,1);P.cur=Math.max(0,P.cur-1);S.sel=null;commit()}return}
   if(a==='autoelev'){f.elev=null;commit();return}
   if(a==='lotfit'){P.lot.on=true;commit();fit();return}
@@ -987,7 +1038,7 @@ function renderSum(){
     if(f.notes.length)h+=`<p><b style="color:var(--ink)">Catatan untuk tukang</b></p><ol>${f.notes.map(n=>`<li>${esc(n.text||'(kosong)')}</li>`).join('')}</ol>`;
   });
   h+='</div>';el.innerHTML=h;
-  const of=$('#openf');if(of)of.onchange=async()=>{const file=of.files[0];if(!file)return;try{const np=JSON.parse(await file.text());if(!np.floors||!np.floors.length)throw 0;P=normalize({...np,cur:0});S.sel=null;fitted=false;commit();fit();toast('Proyek dibuka')}catch(e){toast('File proyek tidak bisa dibaca.')}};
+  const of=$('#openf');if(of)of.onchange=async()=>{const file=of.files[0];if(!file)return;try{const np=JSON.parse(await file.text());if(!np.floors||!np.floors.length)throw 0;const nd=normalize({...np,cur:0});nd.id=uid();switchTo(nd,true)}catch(e){toast('File proyek tidak bisa dibaca.')}};
 }
 stage.addEventListener('change',e=>{const t=e.target;if(t.dataset.cost){P.cost[t.dataset.cost]=Math.max(0,parseFloat(String(t.value).replace(',','.'))||0);commit()}});
 stage.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
@@ -1026,9 +1077,91 @@ async function exportPDF(){toast('Menyiapkan PDF…');
   for(const line of sumText().split('\n')){const parts=doc.splitTextToSize(line||' ',PW-2*m);for(const p of parts){if(y>PH-m){doc.addPage();y=m+6}if(line.startsWith('==')){doc.setFont('helvetica','bold')}doc.text(p,m,y);doc.setFont('helvetica','normal');y+=5}}
   await download(fileName('.pdf'),doc.output('blob'))}
 
+/* ---------- desain saya ---------- */
+const when=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const nameInput=v=>`<label class="fld w"><span>Nama desain</span><input name="nama" type="text" value="${esc(v)}" maxlength="80"></label>`;
+function openLib(){S.libOpen=true;renderLib();$('#lib').hidden=false;$('#lib').scrollTop=0}
+function closeLib(){S.libOpen=false;$('#lib').hidden=true}
+function renderLib(){const curIn=LIST.some(x=>x.id===P.id);
+  const card=(e,cur,unsaved)=>{const th=typeof e.thumb==='string'&&e.thumb.startsWith('data:image/')?`<img src="${esc(e.thumb)}" alt="">`:'<span>Belum ada denah</span>';
+    return `<article class="card${cur?' cur':''}"><button class="th" data-l="open" data-id="${esc(e.id)}" aria-label="Buka ${esc(e.name)}">${th}</button><div class="cb"><h3>${esc(e.name)}</h3><p>${fm(e.area||0,1)} m² · ${e.fl||1} lantai · ${unsaved?'contoh, belum diubah':'diubah '+esc(when(e.at))}</p>${cur?'<span class="badge">Sedang dibuka</span>':''}<div class="btns">${cur?'<button class="pri" data-l="close">Lanjutkan</button>':`<button class="pri" data-l="open" data-id="${esc(e.id)}">Buka</button>`}<button data-l="dup" data-id="${esc(e.id)}">Duplikat</button><button data-l="ren" data-id="${esc(e.id)}">Ganti nama</button><button data-l="del" data-id="${esc(e.id)}" class="dan">Hapus</button></div></div></article>`};
+  let h='';if(!curIn)h+=card({id:P.id,name:P.name,area:projArea(P),fl:P.floors.length,thumb:thumbOf(P)},true,true);h+=LIST.map(e=>card(e,e.id===P.id,false)).join('');
+  const lsy=$('#libsync');if(lsy)lsy.textContent=GH.tok?GH.msg:(IN_CLAUDE?'':'Ingin desain ini muncul juga di HP/tablet? Hubungkan sinkron GitHub di panel Desain.');
+  $('#libgrid').innerHTML=h;$('#libcount').textContent=(LIST.length+(curIn?0:1))+' desain'+(dbReady?' · tersimpan di akunmu':' · tersimpan di perangkat ini')}
+function switchTo(np,isNew){if(P&&P.savedAt)storeProj(P);P=normalize(np);if(!P.id)P.id=uid();if(isNew)P.savedAt=Date.now();
+  S.sel=null;S.chain=null;S.poly=null;S.dimA=null;S.r3.roof=false;fitted=false;if(S.walk&&R3)setWalk(false);syncR3();resetHist();
+  if(isNew)persist();else{try{localStorage.setItem(LSC,P.id)}catch(e){}status('Tersimpan')}
+  closeLib();if(S.view!=='2d')setView('2d');fit();refresh();panel.scrollTop=0;toast(isNew?'Desain baru dibuat: '+P.name:'Membuka: '+P.name)}
+async function newDesign(){const r=await ask('Desain baru. Desain lain tetap tersimpan di "Desain saya". Berapa ukuran tanahnya?','Buat desain',nameInput('Rumah impian '+(LIST.length+1))+lotInputs(P.lot.w||6,P.lot.d||15));if(!r)return;const np=blank();np.name=r.nama||np.name;np.lot={...np.lot,on:true,w:Math.max(1,r.w||6),d:Math.max(1,r.d||15)};switchTo(np,true)}
+function dupDesign(id,fromPanel){const src=id===P.id?P:loadProj(id);if(!src)return;if(id===P.id&&!P.savedAt){P.savedAt=Date.now();persist()}const np=JSON.parse(JSON.stringify(src));np.id=uid();np.name=src.name+' (salinan)';np.savedAt=Date.now();storeProj(np,false);upsert(np,thumbOf(np));if(dbReady)dbPut(np).catch(()=>{});if(S.libOpen)renderLib();toast(fromPanel?'Salinan disimpan di "Desain saya". Kamu masih di desain yang sama.':'Desain diduplikat')}
+$('#libbtn').onclick=openLib;
+$('#lib').addEventListener('click',async e=>{const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l,id=b.dataset.id;
+  if(a==='close'){closeLib();return}
+  if(a==='new'){newDesign();return}
+  if(a==='t36'||a==='kios'){switchTo(TPL[a][1](),true);return}
+  if(a==='open'){if(id===P.id){closeLib();return}const p=loadProj(id);if(!p){toast('Desain ini tidak bisa dibuka.');return}switchTo(p,false);return}
+  if(a==='dup'){dupDesign(id);return}
+  if(a==='ren'){const e2=LIST.find(x=>x.id===id)||{name:P.name};const r=await ask('Ganti nama desain','Simpan',nameInput(e2.name));if(!r||!r.nama)return;if(id===P.id){P.name=r.nama;commit()}else{const p=loadProj(id);if(!p)return;p.name=r.nama;p.savedAt=Date.now();storeProj(p,false);upsert(p);if(dbReady)dbPut(p).catch(()=>{})}renderLib();return}
+  if(a==='del'){const e2=LIST.find(x=>x.id===id)||{name:P.name};if(!await ask(`Hapus desain "${e2.name}"? Desain yang dihapus tidak bisa dikembalikan.`,'Hapus'))return;try{localStorage.removeItem(LSP(id))}catch(_){}LIST=LIST.filter(x=>x.id!==id);saveList();dbDelete(id);ghDel(id);
+    if(id===P.id){const nx=LIST[0]&&loadProj(LIST[0].id);P=null;if(nx)switchTo(nx,false);else{P=blank();P.id=uid();resetHist();fit();refresh()}openLib()}else renderLib();toast('Desain dihapus');return}
+});
+$('#libopen').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const np=JSON.parse(await file.text());if(!np.floors||!np.floors.length)throw 0;const nd=normalize({...np,cur:0});nd.id=uid();switchTo(nd,true)}catch(err){toast('File proyek tidak bisa dibaca.')}};
+
+/* ---------- sinkron antar perangkat (GitHub Gist) ---------- */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const GH={tok:'',gist:'',login:'',busy:false,again:false,t:0,msg:''};
+try{GH.tok=localStorage.getItem('rr-gh-token')||'';GH.gist=localStorage.getItem('rr-gh-gist')||'';GH.login=localStorage.getItem('rr-gh-login')||''}catch(e){}
+const GHDESC='Rancang Rumah - sinkron desain (jangan dihapus)';
+const validThumb=t=>typeof t==='string'&&t.startsWith('data:image/')?t:'';
+function setSync(m){GH.msg=m;const e=$('#syncmsg');if(e)e.textContent=m;const l=$('#libsync');if(l)l.textContent=m}
+function syncHTML(){
+  if(IN_CLAUDE)return `<details><summary>Sinkron antar perangkat</summary><p>Di Claude, semua desain sudah otomatis tersimpan di akun Claude-mu. Buka halaman ini dari perangkat lain yang masuk dengan akun Claude yang sama untuk melanjutkan desain.</p></details>`;
+  if(GH.tok)return `<details open><summary>Sinkron antar perangkat</summary><p>Terhubung ke GitHub${GH.login?' sebagai <b>'+esc(GH.login)+'</b>':''}. Desain disinkronkan otomatis setiap ada perubahan dan setiap aplikasi dibuka.</p><p id="syncmsg">${esc(GH.msg)}</p><div class="btns"><button data-a="ghsync" class="pri">Sinkron sekarang</button><button data-a="ghoff">Putuskan di perangkat ini</button></div></details>`;
+  return `<details open><summary>Sinkron antar perangkat</summary><p>Supaya desain dari PC bisa dilanjutkan di tablet atau HP, sambungkan aplikasi ke akun GitHub-mu. Lakukan sekali di setiap perangkat dengan token yang sama.</p>
+  <ol class="steps"><li>Buka <a href="https://github.com/settings/tokens/new?scopes=gist&description=Rancang%20Rumah" target="_blank" rel="noopener">halaman pembuatan token GitHub</a> (masuk dulu bila diminta).</li><li>Pastikan hanya <b>gist</b> yang dicentang. Pilih masa berlaku, misalnya <i>No expiration</i> atau 1 tahun.</li><li>Klik <b>Generate token</b>, salin kodenya (diawali <code>ghp_</code>), lalu tempel di bawah.</li></ol>
+  <label class="fld w"><span>Token GitHub</span><input type="password" id="ghtok" autocomplete="off" placeholder="ghp_…"></label><div class="btns"><button data-a="ghconnect" class="pri">Hubungkan</button></div><p id="syncmsg">${esc(GH.msg)}</p><p class="small">Simpan token itu di tempat aman (misalnya catatan pribadi) untuk dipakai di perangkat lain. Token hanya tersimpan di perangkat ini dan hanya bisa mengakses gist, bisa dicabut kapan saja di GitHub → Settings → Developer settings → Tokens.</p></details>`}
+async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH.tok,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()}
+async function ghFindGist(){for(let pg=1;pg<=10;pg++){const L=await gh('/gists?per_page=100&page='+pg);const g=L.find(x=>x.description===GHDESC);if(g)return g.id;if(L.length<100)break}
+  const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:GHDESC,public:false,files:{'daftar.json':{content:'[]'}}})});return g.id}
+async function fileText(f){if(!f)return null;if(f.truncated||f.content==null){const r=await fetch(f.raw_url,{cache:'no-store'});return r.ok?await r.text():null}return f.content}
+async function ghConnect(tok){tok=tok.trim();if(!tok){toast('Tempel token GitHub dulu.');return}GH.tok=tok;setSync('Memeriksa token…');
+  try{const u=await gh('/user');GH.login=u.login||'';GH.gist='';localStorage.setItem('rr-gh-token',tok);localStorage.setItem('rr-gh-login',GH.login);localStorage.removeItem('rr-gh-gist');renderPanel();toast('Terhubung ke GitHub sebagai '+GH.login);ghSync(true)}
+  catch(e){GH.tok='';setSync(e.status===401?'Token tidak valid. Periksa lagi kodenya.':'Tidak bisa menghubungi GitHub. Periksa internet.')}}
+function ghSched(){if(!GH.tok)return;clearTimeout(GH.t);GH.t=setTimeout(()=>ghSync(false),4000)}
+function ghDel(id){if(!GH.tok)return;let d=[];try{d=JSON.parse(localStorage.getItem('rr-gh-del'))||[]}catch(e){}if(!d.includes(id))d.push(id);try{localStorage.setItem('rr-gh-del',JSON.stringify(d))}catch(e){}ghSched()}
+async function ghSync(manual){
+  if(!GH.tok||!navigator.onLine&&!manual)return;if(GH.busy){GH.again=true;return}GH.busy=true;setSync('Menyinkronkan…');
+  try{
+    if(!GH.gist){GH.gist=await ghFindGist();localStorage.setItem('rr-gh-gist',GH.gist)}
+    let g;try{g=await gh('/gists/'+GH.gist)}catch(e){if(e.status!==404)throw e;GH.gist=await ghFindGist();localStorage.setItem('rr-gh-gist',GH.gist);g=await gh('/gists/'+GH.gist)}
+    let remote=[];try{remote=JSON.parse(await fileText(g.files['daftar.json'])||'[]')||[]}catch(e){}
+    let dels=[];try{dels=JSON.parse(localStorage.getItem('rr-gh-del'))||[]}catch(e){}
+    let cur=null,curGone=false,got=0;
+    for(const r of remote){if(!r||!r.id||dels.includes(r.id))continue;const l=LIST.find(x=>x.id===r.id);
+      if(r.del){if(l&&(l.at||0)<=(r.at||0)){try{localStorage.removeItem(LSP(r.id))}catch(e){}LIST=LIST.filter(x=>x.id!==r.id);saveList();if(r.id===P.id)curGone=true}continue}
+      if(!l||(r.at||0)>(l.at||0)){const txt=await fileText(g.files['design-'+r.id+'.json']);if(!txt)continue;try{const np=normalize(JSON.parse(txt));np.id=r.id;np.savedAt=r.at||np.savedAt;storeProj(np,false);upsert(np,validThumb(r.thumb)||thumbOf(np));got++;if(np.id===P.id)cur=np}catch(e){}}}
+    const files={};let sent=0;
+    for(const l of LIST){const r=remote.find(x=>x&&x.id===l.id&&!x.del);if(!r||(l.at||0)>(r.at||0)){const p=l.id===P.id?P:loadProj(l.id);if(p&&p.savedAt){files['design-'+l.id+'.json']={content:JSON.stringify(p)};sent++}}}
+    const tomb=remote.filter(r=>r&&r.del&&!LIST.some(x=>x.id===r.id));
+    for(const id of dels){if(g.files['design-'+id+'.json'])files['design-'+id+'.json']=null;if(!tomb.some(t=>t.id===id))tomb.push({id,del:true,at:Date.now()})}
+    const nl=JSON.stringify([...LIST,...tomb]);
+    if(sent||dels.length||nl!==JSON.stringify(remote)){files['daftar.json']={content:nl};await gh('/gists/'+GH.gist,{method:'PATCH',body:JSON.stringify({files})})}
+    try{localStorage.setItem('rr-gh-del','[]')}catch(e){}
+    if(cur&&(cur.savedAt||0)>(P.savedAt||0)){P=cur;S.sel=null;resetHist();fit();refresh();toast('Desain dilanjutkan dari perangkat lain')}
+    else if(curGone){const nx=LIST[0]&&loadProj(LIST[0].id);if(nx){P=nx;S.sel=null;resetHist();fit();refresh()}toast('Desain yang dibuka sudah dihapus di perangkat lain')}
+    setSync('Tersinkron '+when(Date.now())+(got?` · ${got} desain diperbarui dari perangkat lain`:''));if(S.libOpen)renderLib();if(manual&&!got&&!sent)toast('Semua desain sudah sama di semua perangkat')
+  }catch(e){setSync(e.status===401?'Token tidak berlaku lagi. Putuskan lalu hubungkan dengan token baru.':'Belum bisa sinkron (mungkin sedang offline). Akan dicoba lagi.')}
+  GH.busy=false;if(GH.again){GH.again=false;setTimeout(()=>ghSync(false),800)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync(false)});
+window.addEventListener('online',()=>ghSync(false));
+
 /* ---------- mulai ---------- */
-try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.floors&&d.floors.length)P=normalize(d)}catch(e){}
+{const cid=localStorage.getItem(LSC);if(cid)P=loadProj(cid)}
+if(!P&&LIST[0])P=loadProj(LIST[0].id);
+if(!P){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.floors&&d.floors.length){P=normalize(d);P.id=P.id||uid();if(P.savedAt){storeProj(P);upsert(P,thumbOf(P))}}}catch(e){}}
 if(!P)P=sample();
+if(!P.id)P.id=uid();
 try{const b=JSON.parse(localStorage.getItem('rancang-rumah-bg'));if(b&&b.url)loadBgUrl(b.url,{x:b.x,y:b.y,w:b.w,op:b.op})}catch(e){}
 readCols();
 new ResizeObserver(size).observe(stage);
@@ -1039,6 +1172,7 @@ new MutationObserver(recol).observe(document.documentElement,{attributes:true,at
 if(document.fonts)document.fonts.ready.then(req2);
 $('#modal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#myes').click()}else if(e.key==='Escape')$('#mno').click()});
 initDB();
+if(GH.tok)setTimeout(()=>ghSync(false),600);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Versi baru tersedia. Tutup lalu buka lagi aplikasinya untuk memakai pembaruan.')})})}).catch(()=>{});
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#install').hidden=false});
 $('#install').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#install').hidden=true};

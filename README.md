@@ -35,9 +35,15 @@ Aplikasi untuk merancang rumah: denah 2D, tampilan 3D, mezanin, katalog perabot,
 3. Di GitHub Desktop: tulis Summary (mis. `Tambah fitur X`) → **Commit to main** → **Push origin**.
 4. Setelah 1–3 menit, buka aplikasinya saat ada internet. Jika muncul pesan "Versi baru tersedia", tutup lalu buka lagi aplikasinya.
 
+## Desain saya & sinkron antar perangkat
+
+- Tombol **Desain saya** (ikon folder di kanan atas) berisi semua desainmu: buka, duplikat, ganti nama, hapus, atau buat desain baru.
+- Agar desain dari PC bisa dilanjutkan di HP/tablet: panel **Desain → Sinkron antar perangkat**, buat token GitHub (hanya izin **gist**), tempel, lalu **Hubungkan**. Lakukan sekali di setiap perangkat dengan token yang sama.
+- Desain disimpan di sebuah *secret gist* di akun GitHub-mu bernama "Rancang Rumah - sinkron desain (jangan dihapus)". Gist rahasia tidak tampil di profil, tapi siapa pun yang tahu alamatnya bisa melihatnya, jadi jangan sebarkan alamat gist itu.
+- Sinkron berjalan otomatis setiap ada perubahan, saat aplikasi dibuka, dan saat kembali online. Jika desain yang sama diubah di dua perangkat, versi yang terakhir disimpan yang dipakai.
+
 ## Tentang penyimpanan data
 
-- Rancanganmu tersimpan otomatis **di perangkat yang sedang dipakai** (penyimpanan browser). Data di HP dan di laptop terpisah.
-- Untuk memindahkan rancangan antar perangkat: buka **Ringkasan → Simpan file proyek (.json)**, kirim file itu ke perangkat lain (WhatsApp, Google Drive, email), lalu di sana pilih **Ringkasan → Buka file proyek**.
-- Simpan file .json secara berkala sebagai cadangan, karena membersihkan data browser akan menghapus rancangan yang tersimpan di perangkat.
+- Tanpa sinkron, rancangan tersimpan **di perangkat yang sedang dipakai** saja.
+- Kamu juga bisa memindahkan desain lewat **Ringkasan → Simpan file proyek (.json)**, lalu di perangkat lain **Desain saya → Buka file proyek (.json)**.
 - Memperbarui aplikasi lewat GitHub **tidak** menghapus rancangan yang sudah tersimpan.
