@@ -1,6 +1,6 @@
 // Rancang Rumah – service worker
 // Ganti angka versi ini setiap kali kamu mengunggah pembaruan, supaya HP mengambil versi baru.
-const VERSI = 'v7';
+const VERSI = 'v8';
 const CACHE = 'rancang-rumah-' + VERSI;
 const INTI = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const LUAR = [
