@@ -302,8 +302,10 @@ S.r3.real=true;S.r3.time='siang';try{const r3=JSON.parse(localStorage.getItem('r
 let P;
 const newFloor=(name,h=3)=>({id:uid(),name,h,elev:null,walls:[],rooms:[],openings:[],items:[],notes:[],dims:[]});
 const F=()=>P.floors[P.cur];
+function fixGround(p){const f=p.floors[0];if(f&&(f.elev!=null||f.mez)){f.elev=null;delete f.mez;if(/^mezanin/i.test(f.name))f.name='Lantai 1';return true}return false}
 function normalize(p){p.floors=(p.floors||[]).filter(Boolean);if(!p.floors.length)p.floors=[newFloor('Lantai 1')];
   p.floors.forEach(f=>{for(const k of ['walls','rooms','openings','items','notes','dims'])f[k]=Array.isArray(f[k])?f[k]:[];if(f.elev===undefined)f.elev=null;if(!(f.h>0))f.h=3});
+  fixGround(p);
   p.roof=Object.assign({type:'pelana',pitch:30,over:.6,color:'#a8492f'},p.roof||{});p.lot=Object.assign({on:false,w:10,d:15,x:0,y:0,sf:0,sb:0,ss:0},p.lot||{});p.north=+p.north||0;p.cost=Object.assign({m2:0},p.cost||{});
   if(p.wallT==null)p.wallT=.15;if(!(p.cur>=0&&p.cur<p.floors.length))p.cur=0;if(!p.name)p.name='Rumah impian saya';return p}
 
@@ -366,7 +368,7 @@ function rcent(r){if(!r.pts)return [r.x+r.w/2,r.y+r.h/2];const p=r.pts;let a=0,c
 function rin(x,y,r){if(!r.pts)return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;let c=false;const p=r.pts;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 function rbb(r){if(!r.pts)return {x:r.x,y:r.y,w:r.w,h:r.h};const xs=r.pts.map(q=>q[0]),ys=r.pts.map(q=>q[1]),a=Math.min(...xs),b=Math.min(...ys);return {x:a,y:b,w:Math.max(...xs)-a,h:Math.max(...ys)-b}}
 function onRB(x,y,r){const p=rpts(r);for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];if(distSeg({x,y},{x1,y1,x2,y2}).d<1e-3)return true}return false}
-function elevs(){const e=[];P.floors.forEach((f,i)=>{let b;if(f.elev!=null&&f.elev!==''&&!isNaN(+f.elev))b=+f.elev;else b=i===0?0:Math.max(...P.floors.slice(0,i).map((g,j)=>e[j]+g.h))+.15;e.push(b)});return e}
+function elevs(){const e=[];P.floors.forEach((f,i)=>{let b;if(i===0)b=0;else if(f.elev!=null&&f.elev!==''&&!isNaN(+f.elev))b=+f.elev;else b=i===0?0:Math.max(...P.floors.slice(0,i).map((g,j)=>e[j]+g.h))+.15;e.push(b)});return e}
 function snapPt(p,shift,excl){
   const tol=10/S.scale;let best=null,bd=tol;
   for(const w of F().walls){if(excl&&excl.includes(w))continue;for(const q of [[w.x1,w.y1],[w.x2,w.y2]]){const d=Math.hypot(p.x-q[0],p.y-q[1]);if(d<bd){bd=d;best={x:q[0],y:q[1]}}}}
@@ -779,8 +781,8 @@ $('#pname').addEventListener('input',e=>{P.name=e.target.value});$('#pname').add
 
 /* ---------- lantai ---------- */
 function floorPill(){const e=$('#floorpill');if(!e)return;const ev=elevs()[P.cur],f=F(),mz=isMez(f,P.cur);e.textContent='Sedang menggambar di: '+f.name+(ev>.01?' · '+fm(ev)+' m di atas tanah':' (lantai dasar)');e.classList.toggle('up',ev>.01);e.hidden=P.floors.length<2&&ev<.01}
-function renderFloors(){$('#floors').innerHTML=`<select id="floorSel" aria-label="Pilih lantai">${P.floors.map((f,i)=>`<option value="${i}" ${i===P.cur?'selected':''}>${esc(f.name)}</option>`).join('')}</select><button class="add" data-fl="mgr">Atur lantai</button>`}
-$('#floors').addEventListener('change',e=>{if(e.target.id==='floorSel'){P.cur=+e.target.value;S.sel=null;S.chain=null;S.poly=null;refresh()}});
+function renderFloors(){const cm=isMez(F(),P.cur);$('#floors').innerHTML=`<select id="floorSel" aria-label="Pilih lantai"><optgroup label="Pilih lantai untuk didesain">${P.floors.map((f,i)=>`<option value="${i}" ${i===P.cur?'selected':''}>${esc(f.name)}</option>`).join('')}</optgroup><optgroup label="Tambah"><option value="add">+ Tambah lantai di atas</option>${cm?'':`<option value="mez">+ Tambah mezanin di ${esc(F().name)}</option>`}<option value="mgr">Atur semua lantai…</option></optgroup></select><button class="add" data-fl="mgr">Atur lantai</button>`}
+$('#floors').addEventListener('change',e=>{if(e.target.id!=='floorSel')return;const v=e.target.value;if(v==='add'){addFloorTop();return}if(v==='mez'){addMez(P.cur);return}if(v==='mgr'){renderFloors();openFlm();return}P.cur=+v;S.sel=null;S.chain=null;S.poly=null;refresh()});
 $('#floors').addEventListener('click',e=>{if(e.target.closest('[data-fl=mgr]'))openFlm()});
 const isMez=(f,i)=>!!f.mez||(i>0&&f.elev!=null);
 function addFloorTop(){P.floors.push(newFloor('Lantai '+(P.floors.filter((f,i)=>!isMez(f,i)).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toastUndo(F().name+' ditambahkan. Denah lantai di bawahnya tampil samar sebagai panduan.')}
@@ -870,7 +872,7 @@ async function act(a,v){
   if(a==='ghsync'){ghSync(true);return}
   if(a==='ghoff'){if(await ask('Putuskan sinkron di perangkat ini? Desain yang sudah ada tetap tersimpan di perangkat ini dan di GitHub.','Putuskan')){GH.tok='';GH.gist='';GH.login='';try{['rr-gh-token','rr-gh-gist','rr-gh-login'].forEach(k=>localStorage.removeItem(k))}catch(e){}renderPanel();setSync('')}return}
   if(a==='saveas'){dupDesign(P.id,true);return}
-  if(a==='delfloor'){if(P.floors.length>1&&await ask(`Hapus ${f.name} beserta isinya?`,'Hapus')){const nm=f.name;P.floors.splice(P.cur,1);P.cur=Math.max(0,P.cur-1);S.sel=null;commit();toastUndo(nm+' dihapus.')}return}
+  if(a==='delfloor'){if(P.floors.length>1&&await ask(`Hapus ${f.name} beserta isinya?`,'Hapus')){const nm=f.name;P.floors.splice(P.cur,1);P.cur=Math.max(0,P.cur-1);fixGround(P);S.sel=null;commit();toastUndo(nm+' dihapus.')}return}
   if(a==='autoelev'){f.elev=null;commit();return}
   if(a==='lotfit'){P.lot.on=true;commit();fit();return}
   if(a==='lotwalls'){const l=P.lot;l.on=true;const t=P.wallT,x0=l.x+l.ss+t/2,y0=l.y+l.sf+t/2,x1=l.x+l.w-l.ss-t/2,y1=l.y+l.d-l.sb-t/2;if(x1-x0<1||y1-y0<1){toast('Jarak mundur terlalu besar untuk ukuran tanah ini.');return}addWall(f,x0,y0,x1,y0,'dinding');addWall(f,x1,y0,x1,y1,'dinding');addWall(f,x1,y1,x0,y1,'dinding');addWall(f,x0,y1,x0,y0,'dinding');commit();fit();toast('Dinding keliling dibuat. Lanjutkan dengan dinding dalam, pintu dan jendela.');return}
@@ -1286,7 +1288,7 @@ $('#flm').addEventListener('click',async e=>{const b=e.target.closest('[data-m]'
   if(a==='open'){P.cur=i;S.sel=null;S.chain=null;S.poly=null;closeFlm();if(S.view==='sum')setView('2d');refresh();if(S.view==='2d')fit();toast('Sekarang mendesain: '+P.floors[i].name);return}
   if(a==='mez'){addMez(i);renderFlm();return}
   if(a==='ren'){const f=P.floors[i];const r=await ask('Ganti nama lantai','Simpan',`<label class="fld w"><span>Nama lantai</span><input name="nama" type="text" value="${esc(f.name)}" maxlength="40"></label>`);if(!r||!r.nama)return;f.name=r.nama;commit();renderFlm();return}
-  if(a==='del'){const f=P.floors[i],n=f.walls.length+f.rooms.length+f.items.length;if(!await ask(`Hapus ${f.name}${n?' beserta isinya ('+f.rooms.length+' ruangan, '+f.walls.length+' dinding, '+f.items.length+' perabot)':''}?`,'Hapus'))return;P.floors.splice(i,1);if(P.cur>=i)P.cur=Math.max(0,P.cur-1);S.sel=null;commit();renderFlm();toastUndo(f.name+' dihapus.');return}
+  if(a==='del'){const f=P.floors[i],n=f.walls.length+f.rooms.length+f.items.length;if(!await ask(`Hapus ${f.name}${n?' beserta isinya ('+f.rooms.length+' ruangan, '+f.walls.length+' dinding, '+f.items.length+' perabot)':''}?${i===0?' Ini lantai dasar; lantai di atasnya akan turun menjadi lantai dasar.':''}`,'Hapus'))return;P.floors.splice(i,1);if(P.cur>=i)P.cur=Math.max(0,P.cur-1);const fx=fixGround(P);S.sel=null;commit();renderFlm();toastUndo(f.name+' dihapus.'+(fx?' Lantai berikutnya sekarang menjadi lantai dasar.':''));return}
 });
 
 /* ---------- mulai ---------- */
