@@ -816,7 +816,6 @@ $('#floors').addEventListener('click',e=>{if(e.target.closest('[data-fl=mgr]'))o
 const isMez=(f,i)=>!!f.mez||(i>0&&f.elev!=null);
 function addFloorTop(){P.floors.push(newFloor('Lantai '+(P.floors.filter((f,i)=>!isMez(f,i)).length+1),3));P.cur=P.floors.length-1;S.sel=null;commit();toastUndo(F().name+' ditambahkan. Denah lantai di bawahnya tampil samar sebagai panduan.')}
 function addMez(i){const base=P.floors[i];let msg='Mezanin ditambahkan di dalam '+base.name+'.';if(base.h<5){base.h=5.5;msg+=' Tinggi dinding '+base.name+' dinaikkan jadi 5,5 m.'}const m=newFloor('Mezanin '+base.name.replace(/^Lantai\s*/i,''),2.6);m.mez=true;const ev=elevs();m.elev=+(ev[i]+base.h/2+.15).toFixed(2);m.h=+(base.h-(m.elev-ev[i])).toFixed(2);P.floors.splice(i+1,0,m);P.cur=i+1;S.sel=null;S.autoWalls=false;commit();toastUndo(msg)}
-
 /* ---------- panel ---------- */
 const num=(label,f,val,unit,step=.01,min=0)=>{const disp=unit==='cm'?Math.round((+val||0)*100):unit==='rp'?Math.round(+val||0):+(+val||0).toFixed(2);return `<label class="fld"><span>${label}</span><span class="in"><input type="number" data-f="${f}" data-u="${unit}" value="${disp}" step="${unit==='cm'?1:unit==='rp'?1000:step}" min="${min}" inputmode="decimal"><i>${unit==='deg'?'°':unit==='rp'?'Rp':unit}</i></span></label>`};
 const swc=(arr,cur,a,f)=>`<div class="sw">${arr.map(([n,c])=>`<button data-a="${a}" data-v="${c}" title="${esc(n)}" aria-label="${esc(n)}" class="${c===cur?'on':''}" style="background:${c}"></button>`).join('')}${f?`<input type="color" data-f="${f}" value="${/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#888888'}" aria-label="Pilih warna lain" title="Warna lain">`:''}</div>`;
@@ -939,7 +938,6 @@ async function act(a,v){
   else if(a==='dup'){if(s.t==='item'){const n={...o,id:uid(),x:o.x+.3,y:o.y+.3};f.items.push(n);S.sel={t:'item',id:n.id}}else if(s.t==='open'){const w=wallOf(f,o.wall),L=len(w),c=o.t*L+o.w+.3;if(c+o.w/2<L){const n={...o,id:uid(),t:c/L};f.openings.push(n);S.sel={t:'open',id:n.id}}else{toast('Tidak cukup ruang di dinding ini.');return}}else return}
   commit();
 }
-
 /* ---------- tampilan ---------- */
 function setView(v){S.view=v;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   c2.hidden=v!=='2d';$('#hint').hidden=v!=='2d';$('#floors').hidden=v==='sum';$('#zoom').hidden=v==='sum';$('#r3bar').hidden=v!=='3d';$('#c3').hidden=v!=='3d';$('#msg3').hidden=true;$('#walkpad').hidden=!(v==='3d'&&S.walk);
@@ -948,7 +946,6 @@ function setView(v){S.view=v;document.querySelectorAll('#views button').forEach(
 $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 function syncR3(){const ts=$('#r3time');if(ts)ts.value=S.r3.time;document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
 function refresh(){$('#pname').value=P.name;renderFloors();floorPill();renderPanel();updUndo();req2();if(S.walk&&R3&&walkFloor!==P.cur){walkFloor=P.cur;walkToFloor()}if(S.view==='3d'){dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
-
 /* ---------- 3D ---------- */
 let R3=null,dirty3=true,raf3=0,fitted=false;const orb={th:2.35,ph:.95,rad:30,tx:3,ty:2,tz:7};
 let walkFloor=-1;const WALK={x:0,y:1.6,z:0,foot:0,yaw:0,pitch:0},keys=new Set(),WALKKEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];let walkRaf=0,walkT=0;
@@ -1039,7 +1036,7 @@ function wallH(w,f,i,ev){const kind=w.kind||'dinding';if(w.hh)return w.hh;if(kin
 function wall3D(w,f,base,grp,M){
   const L=len(w);if(L<.01)return;const kind=w.kind||'dinding',a=Math.atan2(w.y2-w.y1,w.x2-w.x1),g=new THREE.Group();g.position.set(w.x1,base,w.y1);g.rotation.y=-a;grp.add(g);
   const H=wallH(w,f,P.floors.indexOf(f)),cut=S.r3.low&&kind!=='railing'&&!S.walk?Math.min(H,1.2):H;
-  if(kind==='railing'){box(L,.05,.06,w.c||'#444444',L/2,H-.025,0,g,M);box(L,H-.12,.02,'#bcd7e3',L/2,(H-.12)/2+.05,0,g,M,true);const n=Math.max(1,Math.ceil(L/1.2));for(let i=0;i<=n;i++)box(.05,H,.05,w.c||'#444444',i*L/n,H/2,0,g,M);return}
+  if(kind==='railing'){const gaps=railGaps(w,P.floors.indexOf(f));let cur=0;const pieces=[];for(const [t0,t1] of gaps){if(t0*L>cur+.05)pieces.push([cur,t0*L]);cur=Math.max(cur,t1*L)}if(L>cur+.05)pieces.push([cur,L]);for(const [a0,a1] of pieces){const Lp=a1-a0,m=(a0+a1)/2;box(Lp,.05,.06,w.c||'#444444',m,H-.025,0,g,M);box(Lp,H-.12,.02,'#bcd7e3',m,(H-.12)/2+.05,0,g,M,true);const n=Math.max(1,Math.ceil(Lp/1.2));for(let i=0;i<=n;i++)box(.05,H,.05,w.c||'#444444',a0+i*Lp/n,H/2,0,g,M)}return}
   const glass=kind==='kaca',col=glass?'#bcd7e3':(w.c||'#f3f1ec'),ext=w.t/2;
   const ops=f.openings.filter(o=>o.wall===w.id).map(o=>({o,s0:o.t*L-o.w/2,s1:o.t*L+o.w/2}));
   const xs=[-ext,L+ext];ops.forEach(q=>xs.push(clamp(q.s0,-ext,L+ext),clamp(q.s1,-ext,L+ext)));xs.sort((p,q)=>p-q);
@@ -1059,6 +1056,49 @@ function open3D(o,c,g,M,cut,t){
   else if(o.type==='bukaan'){}
   else{box(o.w-.06,h-.06,.02,'#9fc2d4',c,sill+h/2,0,g,M,true);box(o.w,.05,t+.02,fr,c,sill+.025,0,g,M);if(sill+o.h<=cut)box(o.w,.05,t+.02,fr,c,sill+h-.025,0,g,M);box(.05,h,t+.02,fr,s0+.025,sill+h/2,0,g,M);box(.05,h,t+.02,fr,s1-.025,sill+h/2,0,g,M);if(o.w>1)box(.04,h,.05,fr,c,sill+h/2,0,g,M)}
 }
+/* ---------- tangga realistis ---------- */
+const PLAST='#e4e1da',METAL='#2f2f2f';
+function flight3D(par,M,o){const G=new THREE.Group();G.position.set(o.x,o.h0,o.z);G.rotation.y=o.rot||0;par.add(G);
+  const n=o.n,rise=o.rise,run=o.len/n,H=rise*n,ang=Math.atan2(H,o.len),Ls=Math.hypot(o.len,H);
+  for(let k=0;k<n;k++){const zc=o.len/2-run*(k+.5),top=rise*(k+1);
+    box(o.w,rise+.17,run,PLAST,0,top-.03-(rise+.17)/2,zc,G,M);
+    box(o.w+.02,.03,run+.03,o.c,0,top-.015,zc-.015,G,M);
+    box(o.w,rise-.03,.012,'#f4f2ee',0,top-.03-(rise-.03)/2,zc+run/2+.006,G,M)}
+  const ws=box(o.w,.14,Ls,PLAST,0,H/2-.07/Math.cos(ang)-.1,0,G,M);ws.rotation.x=ang;
+  for(const sd of o.rails||[]){const xr=sd*(o.w/2-.04);
+    for(let k=0;k<n;k++){const zc=o.len/2-run*(k+.5),top=rise*(k+1);box(.018,.9,.018,METAL,xr,top+.45,zc,G,M)}
+    const tr=box(.05,.04,Ls+.1,'#5a3e28',xr,H/2+.92,0,G,M);tr.rotation.x=ang;
+    const br=box(.03,.03,Ls,METAL,xr,H/2+.2,0,G,M);br.rotation.x=ang;
+    for(const [zz,yy] of [[o.len/2-run*.5,rise],[-o.len/2+run*.5,H]])box(.05,.95,.05,METAL,xr,yy+.47,zz,G,M)}
+  return G}
+function landing3D(par,M,x,z,w,d,top,c){box(w,top,d,PLAST,x,top/2-.015,z,par,M);box(w+.02,.03,d+.02,c,x,top-.015,z,par,M)}
+function stairDims(it){const sh=catOf(it.k).s,w=it.w,d=it.d,h=it.h,n=sh==='spiral'?Math.max(8,Math.round(h/.2)):Math.max(sh==='stairs'?2:4,Math.round(h/.18)),n1=Math.floor(n/2);return {sh,w,d,h,n,n1,n2:n-n1,rise:h/n,bL:Math.min(1,w,d),La:Math.min(1,d*.3)}}
+function stair3D(sh,it,g,M){const D=stairDims(it),{w,d,h,n,n1,n2,rise}=D,c=it.c;
+  if(sh==='stairs'){flight3D(g,M,{x:0,z:0,w,len:d,h0:0,n,rise,c,rails:[1]});return}
+  if(sh==='stairsL'){const b=D.bL;flight3D(g,M,{x:-w/2+b/2,z:b/2,w:b,len:d-b,h0:0,n:n1,rise,c,rails:[1]});landing3D(g,M,-w/2+b/2,-d/2+b/2,b,b,rise*n1,c);flight3D(g,M,{x:b/2,z:-d/2+b/2,w:b,len:w-b,h0:rise*n1,n:n2,rise,c,rot:-Math.PI/2,rails:[1]});return}
+  if(sh==='stairsU'){const b=w/2,La=D.La;flight3D(g,M,{x:-w/4,z:La/2,w:b-.03,len:d-La,h0:0,n:n1,rise,c,rails:[-1]});landing3D(g,M,0,-d/2+La/2,w,La,rise*n1,c);flight3D(g,M,{x:w/4,z:La/2,w:b-.03,len:d-La,h0:rise*n1,n:n2,rise,c,rot:Math.PI,rails:[-1]});box(.1,rise*n1,d-La,PLAST,0,rise*n1/2,La/2,g,M);return}
+  if(sh==='spiral'){const R=w/2,span=Math.PI*2*.85;cyl(.06,.06,h+1,METAL,0,(h+1)/2,0,g,M);for(let k=0;k<n;k++){const pv=new THREE.Group();pv.rotation.y=(k+.5)*span/n;g.add(pv);const top=rise*(k+1),wd=Math.min(.45,2*R*Math.sin(span/n/2)+.12);box(R-.06,.04,wd,c,R/2,top-.02,0,pv,M);box(.02,.9,.02,METAL,R-.05,top+.45,0,pv,M)}
+    for(let k=0;k<n;k++){const a0=(k+.5)*span/n,a1=(k+1.5)*span/n,y0=rise*(k+1)+.9,y1=rise*(k+2)+.9,x0=Math.cos(a0)*(R-.05),z0=-Math.sin(a0)*(R-.05),x1=Math.cos(a1)*(R-.05),z1=-Math.sin(a1)*(R-.05);if(k===n-1)break;const dv=new THREE.Vector3(x1-x0,y1-y0,z1-z0),seg=dv.length(),m=box(.04,.04,seg,'#5a3e28',(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,g,M);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dv.normalize())}return}}
+/* tinggi pijakan tangga di titik lokal (null = bukan di atas anak tangga) */
+function stairY(it,l){const D=stairDims(it),{sh,w,d,h,n,n1,n2}=D;let x=it.mir?-l.x:l.x,y=l.y;const e=.05;if(Math.abs(x)>w/2+e||Math.abs(y)>d/2+e)return null;x=clamp(x,-w/2,w/2);y=clamp(y,-d/2,d/2);
+  if(sh==='stairs'||sh==='floating'||sh==='ramp')return h*clamp((d/2-y)/d,0,1);
+  const hm=h*n1/n;
+  if(sh==='stairsL'){const b=D.bL;if(x<-w/2+b){if(y>-d/2+b)return hm*clamp((d/2-y)/(d-b),0,1);return hm}if(y<-d/2+b)return hm+(h-hm)*clamp((x-(-w/2+b))/(w-b),0,1);return null}
+  if(sh==='stairsU'){const La=D.La;if(y<-d/2+La)return hm;if(x<0)return hm*clamp((d/2-y)/(d-La),0,1);return hm+(h-hm)*clamp((y-(-d/2+La))/(d-La),0,1)}
+  if(sh==='spiral'){const r=Math.hypot(x,y);if(r>w/2+e||r<.08)return null;let a=Math.atan2(-y,x);if(a<0)a+=Math.PI*2;const span=Math.PI*2*.85;if(a>span+.15)return a>Math.PI*2-.3?h*0+D.rise:null;return h*clamp(a/span,0,1)}
+  return null}
+/* zona kedatangan di ujung atas tangga (koordinat dunia) */
+function stairArrival(it){const D=stairDims(it),{sh,w,d}=D;let r;
+  if(sh==='stairsL'){const b=D.bL;r=[w/2-.3,w/2+.9,-d/2-.05,-d/2+b+.05]}
+  else if(sh==='stairsU')r=[-.05,w/2+.05,d/2-.3,d/2+.9];
+  else if(sh==='spiral'){const a=Math.PI*2*.85,cx=Math.cos(a)*w/4,cy=-Math.sin(a)*w/4;r=[cx-w/4-.3,cx+w/4+.3,cy-w/4-.3,cy+w/4+.3]}
+  else r=[-w/2-.05,w/2+.05,-d/2-.9,-d/2+.3];
+  if(it.mir)r=[-r[1],-r[0],r[2],r[3]];const c=Math.cos(it.rot*D2R),s=Math.sin(it.rot*D2R);return [[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(([x,y])=>[it.x+x*c-y*s,it.y+x*s+y*c])}
+/* bagian pagar yang terpotong oleh lubang tangga / ujung atas tangga: interval [t0,t1] dalam 0..1 sepanjang dinding */
+function railGaps(w,j){const ev=elevs(),polys=[...stairHoles(j)];P.floors.forEach((f,i)=>{if(i===j||ev[i]>=ev[j])return;for(const it of f.items){if(!['stairs','stairsL','stairsU','spiral','floating'].includes(catOf(it.k).s))continue;if(Math.abs(ev[i]+(it.z||0)+it.h-ev[j])<.6)polys.push(stairArrival(it))}});
+  const out=[];for(const pg of polys){let t0=0,t1=1;const dx=w.x2-w.x1,dy=w.y2-w.y1;let ok=true;const ccw=(()=>{let a=0;for(let i=0;i<pg.length;i++){const [x1,y1]=pg[i],[x2,y2]=pg[(i+1)%pg.length];a+=x1*y2-x2*y1}return a>0})();
+    for(let i=0;i<pg.length&&ok;i++){const [ax,ay]=pg[i],[bx,by]=pg[(i+1)%pg.length];let nx=-(by-ay),ny=bx-ax;if(!ccw){nx=-nx;ny=-ny}const num=nx*(w.x1-ax)+ny*(w.y1-ay),den=nx*dx+ny*dy;if(Math.abs(den)<1e-9){if(num<0)ok=false;continue}const t=-num/den;if(den>0)t0=Math.max(t0,t);else t1=Math.min(t1,t)}
+    if(ok&&t1-t0>.001)out.push([t0,t1])}return out.sort((a,b)=>a[0]-b[0])}
 function item3D(it,base,grp,M){
   const g=new THREE.Group();g.position.set(it.x,base+(it.z||0),it.y);g.rotation.y=-it.rot*D2R;if(it.mir)g.scale.x=-1;grp.add(g);
   const w=it.w,d=it.d,h=it.h,c=it.c,B=(a,b,e,col,x,y,z,gl)=>box(a,b,e,col,x,y,z,g,M,gl),sh=catOf(it.k).s,C=(r1,r2,hh,col,x,y,z)=>cyl(r1,r2,hh,col,x,y,z,g,M);
@@ -1108,9 +1148,7 @@ function item3D(it,base,grp,M){
     case 'ramp':{const L=Math.hypot(d,h),m=B(w,.06,L,c,0,h/2,0);m.rotation.x=Math.atan2(h,d);break}
     case 'fence':{const n=Math.max(2,Math.round(w/.15));for(let k=0;k<=n;k++)B(.025,h,.025,c,-w/2+k*w/n,h/2,0);B(w,.04,.04,c,0,h-.1,0);B(w,.04,.04,c,0,.15,0);break}
     case 'jemuran':for(const s of [-1,1])B(.04,h,.04,c,s*w/2,h/2,0);for(let k=0;k<4;k++)B(w,.01,.01,c,0,h-.05,-d/2+k*d/3);break;
-    case 'stairs':{const n=Math.max(2,Math.round(h/.18)),rise=h/n,run=d/n;for(let k=0;k<n;k++)B(w,rise*(k+1),run,c,0,rise*(k+1)/2,d/2-run*(k+.5));B(.04,.9,d,'#444444',w/2-.02,h/2+.45,0);break}
-    case 'stairsL':{const b=Math.min(1,w,d),n=Math.max(4,Math.round(h/.18)),n1=Math.floor(n/2),n2=n-n1,rise=h/n,r1=(d-b)/n1,r2=(w-b)/n2;for(let k=0;k<n1;k++)B(b,rise*(k+1),r1,c,-w/2+b/2,rise*(k+1)/2,d/2-r1*(k+.5));B(b,rise*n1,b,c,-w/2+b/2,rise*n1/2,-d/2+b/2);for(let k=0;k<n2;k++)B(r2,rise*(n1+k+1),b,c,-w/2+b+r2*(k+.5),rise*(n1+k+1)/2,-d/2+b/2);break}
-    case 'spiral':{const n=Math.max(8,Math.round(h/.2)),rise=h/n;C(.05,.05,h+1,'#444444',0,(h+1)/2,0);for(let k=0;k<n;k++){const pv=new THREE.Group();pv.rotation.y=k*(Math.PI*2*.85/n);g.add(pv);box(w/2-.05,.04,.3,c,w/4,rise*(k+1),0,pv,M)}break}
+    case 'stairs':case 'stairsL':case 'stairsU':case 'spiral':stair3D(sh,it,g,M);break;
     case 'car':{const v=catOf(it.k).l||'sedan',r=v==='suv'||v==='truck'?.38:v==='van'||v==='pickup'?.34:.31,cl=r*.55,hb=h*(v==='truck'?.3:.4),ax=d/2-Math.max(.75,d*.19),glass='#22303d';
       B(w,hb,d,c,0,cl+hb/2,0);const cab=({city:[.55,.12],sedan:[.42,.04],mpv:[.62,.1],suv:[.6,.09],van:[.86,.05],pickup:[.3,-.2],truck:[.24,-.37]})[v]||[.45,.05],ch=h-cl-hb;
       B(w-.16,ch,d*cab[0],c,0,cl+hb+ch/2,d*cab[1]);B(w-.1,ch*.55,d*cab[0]-.12,glass,0,cl+hb+ch*.55,d*cab[1]);B(w-.24,ch*.6,d*cab[0]+.02,glass,0,cl+hb+ch*.5,d*cab[1]);
@@ -1139,8 +1177,7 @@ function item3D(it,base,grp,M){
     case 'fountain':C(w/2,w/2,.4,'#bdbdb7',0,.2,0);C(w/2-.08,w/2-.08,.02,c,0,.39,0);C(.12,.15,h-.4,'#bdbdb7',0,.4+(h-.4)/2,0);C(w*.25,w*.12,.15,'#bdbdb7',0,h-.05,0);break;
     case 'pergola':{for(const sx of [-1,1])for(const sz of [-1,1])B(.12,h,.12,c,sx*(w/2-.06),h/2,sz*(d/2-.06));for(const sz of [-1,1])B(w,.15,.08,c,0,h-.08,sz*(d/2-.06));for(let x=-w/2+.15;x<w/2;x+=.4)B(.05,.12,d+.2,c,x,h+.04,0);break}
     case 'vgarden':{B(w,h,.05,'#6d6d69',0,h/2,-d/2+.025);let k=0;for(let y=.25;y<h;y+=.3)for(let x=-w/2+.15;x<w/2;x+=.25)ball(.14,(k++%2)?c:'#5f9a52',x,y,-d/2+.12,g,M,.9);break}
-    case 'floating':{const n=Math.max(2,Math.round(h/.18)),rise=h/n,run=d/n;for(let k=0;k<n;k++)B(w,.05,run-.02,c,0,rise*(k+1)-.025,d/2-run*(k+.5));B(.02,h+.9,d,'#bcd7e3',w/2-.01,(h+.9)/2,0,true);break}
-    case 'stairsU':{const b=w/2,La=Math.min(1,d*.3),n=Math.max(4,Math.round(h/.18)),n1=Math.floor(n/2),n2=n-n1,rise=h/n,r1=(d-La)/n1,r2=(d-La)/n2;for(let k=0;k<n1;k++)B(b,rise*(k+1),r1,c,-w/4,rise*(k+1)/2,d/2-r1*(k+.5));B(w,rise*n1,La,c,0,rise*n1/2,-d/2+La/2);for(let k=0;k<n2;k++)B(b,rise*(n1+k+1),r2,c,w/4,rise*(n1+k+1)/2,-d/2+La+r2*(k+.5));break}
+    case 'floating':{const n=Math.max(2,Math.round(h/.18)),rise=h/n,run=d/n;for(let k=0;k<n;k++)B(w,.06,run+.02,c,0,rise*(k+1)-.03,d/2-run*(k+.5));const Ls=Math.hypot(d,h),gl=B(.02,1,Ls,'#bcd7e3',w/2-.01,h/2+.5,0,true);gl.rotation.x=Math.atan2(h,d);const tr=B(.05,.04,Ls,'#3a3a3a',w/2-.01,h/2+1.02,0);tr.rotation.x=Math.atan2(h,d);break}
     case 'person':{const k=h/1.7;C(.13*k,.11*k,.82*k,'#3b4a63',0,.41*k,0);C(.18*k,.15*k,.6*k,c,0,1.12*k,0);ball(.11*k,'#c99a76',0,1.55*k,0,g,M);for(const sx of [-1,1])C(.04*k,.04*k,.6*k,c,sx*.2*k,1.1*k,0);break}
     case 'point':B(Math.max(w,.06),Math.max(h,.03),Math.max(d,.04),c,0,Math.max(h,.03)/2,0);break;
     default:B(w,h,d,c,0,h/2,0);
@@ -1184,7 +1221,7 @@ c3.addEventListener('wheel',e=>{e.preventDefault();if(S.walk){const st=clamp(-e.
 function pan3(dx,dy){const k=orb.rad*.0016,fx=-Math.sin(orb.th),fz=-Math.cos(orb.th),rx=Math.cos(orb.th),rz=-Math.sin(orb.th);orb.tx+=(-dx*rx+dy*fx)*k;orb.tz+=(-dx*rz+dy*fz)*k}
 const STAIRSH=['stairs','stairsL','stairsU','spiral','floating','ramp'],NOBLOCK=['flat','flatround','prayer','point','parkline','arrow','shower','stairs','stairsL','stairsU','spiral','floating','ramp','pond','pool','pebbles','stones','squat','bump','canopy','pergola','umbrella','pendant','ceilingfan','ac','sign','art','mirror','tree','palm','pine','gazebo'];
 function groundAt(x,z,foot){const ev=elevs();let best=0,stairBase=null;
-  for(let i=0;i<P.floors.length;i++){if(!S.r3.all&&i!==P.cur)continue;const f=P.floors[i],base=ev[i];for(const it of f.items){if(!STAIRSH.includes(catOf(it.k).s))continue;const l=itemLocal({x,y:z},it);if(Math.abs(l.x)>it.w/2+.05||Math.abs(l.y)>it.d/2+.05)continue;const hg=base+(it.z||0)+clamp((it.d/2-l.y)/it.d,0,1)*it.h;if(hg<=foot+.45&&hg>=best){best=hg;stairBase=[base,base+(it.z||0)+it.h]}}}
+  for(let i=0;i<P.floors.length;i++){if(!S.r3.all&&i!==P.cur)continue;const f=P.floors[i],base=ev[i];for(const it of f.items){if(!STAIRSH.includes(catOf(it.k).s))continue;const sy=stairY(it,itemLocal({x,y:z},it));if(sy==null)continue;const hg=base+(it.z||0)+sy;if(hg<=foot+.45&&hg>=best){best=hg;stairBase=[base,base+(it.z||0)+it.h]}}}
   for(let i=0;i<P.floors.length;i++){if(!S.r3.all&&i!==P.cur)continue;const f=P.floors[i],base=ev[i],top=base>.01?base:.05;if(top>foot+.45||top<=best)continue;if(stairBase&&top>stairBase[0]+.3&&top<=stairBase[1]+.3)continue;
     if(f.rooms.some(r=>r.floor!=='void'&&rin(x,z,r))&&!(base>.01&&stairHoles(i).some(hp=>inPoly(x,z,hp))))best=top}
   return best}
@@ -1192,7 +1229,7 @@ function walkGround(dt=1){const g=groundAt(WALK.x,WALK.z,WALK.foot);WALK.foot+=(
 const EYE=1.55,BODY=.23;
 function blockers(){const ev=elevs(),segs=[],boxes=[];P.floors.forEach((f,i)=>{if(!S.r3.all&&i!==P.cur)return;const base=ev[i];
     for(const w of f.walls){const H=wallH(w,f,i,ev);if(base>WALK.foot+1.2||base+H<WALK.foot+.4)continue;const Lw=len(w);if(Lw<.01)continue;
-      const gaps=(w.kind||'dinding')==='railing'?[]:f.openings.filter(o=>o.wall===w.id&&(OT[o.type]||{}).g==='d'&&(o.sill||0)<=WALK.foot-base+.3&&(o.sill||0)+o.h>=WALK.foot-base+1.75).map(o=>[o.t*Lw-o.w/2+.02,o.t*Lw+o.w/2-.02]).sort((a,b)=>a[0]-b[0]);
+      const gaps=(w.kind||'dinding')==='railing'?railGaps(w,i).map(([a,b])=>[a*Lw-.05,b*Lw+.05]):f.openings.filter(o=>o.wall===w.id&&(OT[o.type]||{}).g==='d'&&(o.sill||0)<=WALK.foot-base+.3&&(o.sill||0)+o.h>=WALK.foot-base+1.75).map(o=>[o.t*Lw-o.w/2+.02,o.t*Lw+o.w/2-.02]).sort((a,b)=>a[0]-b[0]);
       let cur=0;const ux=(w.x2-w.x1)/Lw,uy=(w.y2-w.y1)/Lw,add=(a,b)=>{if(b-a>.01)segs.push({x1:w.x1+ux*a,y1:w.y1+uy*a,x2:w.x1+ux*b,y2:w.y1+uy*b,r:(w.t||.15)/2})};for(const [a,b] of gaps){add(cur,a);cur=Math.max(cur,b)}add(cur,Lw)}
     for(const it of f.items){const sh=catOf(it.k).s,z0=base+(it.z||0),z1=z0+it.h;if(NOBLOCK.includes(sh)||it.h<.3||z0>WALK.foot+1.6||z1<WALK.foot+.3)continue;boxes.push({it,poly:itemPoly(it)})}});return {segs,boxes}}
 function blockedAt(x,z,B){for(const sg of B.segs)if(distSeg({x,y:z},sg).d<sg.r+BODY)return true;for(const b of B.boxes){const l=itemLocal({x,y:z},b.it);if(Math.abs(l.x)<b.it.w/2+BODY*.7&&Math.abs(l.y)<b.it.d/2+BODY*.7)return true}return false}
@@ -1234,7 +1271,6 @@ async function exportGLB(){if(!R3)return;toast('Menyiapkan model 3D…');try{awa
   if(dirty3){build3();dirty3=false}new THREE.GLTFExporter().parse(R3.root,async res=>{const blob=new Blob([res],{type:'model/gltf-binary'});
     if(IN_CLAUDE){try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);const z=new JSZip();z.file(fileName('.glb'),blob);download(fileName(' - model 3D.zip'),await z.generateAsync({type:'blob'}))}catch(e){toast('File model 3D tidak bisa dibuat.')}}
     else download(fileName('.glb'),blob)},{binary:true,onlyVisible:true})}
-
 /* ---------- ringkasan ---------- */
 function stats(f){const rooms=f.rooms.filter(r=>r.floor!=='void'),area=rooms.reduce((a,r)=>a+rarea(r),0),built=f.rooms.filter(r=>!['void','rumput','paving'].includes(r.floor)).reduce((a,r)=>a+rarea(r),0);let wl=0,wa=0,oa=0;
   const fi=P.floors.indexOf(f),ev0=elevs();for(const w of f.walls){if((w.kind||'dinding')!=='dinding')continue;const L=len(w),wh=wallH(w,f,fi,ev0);wl+=L;wa+=L*wh;for(const o of f.openings)if(o.wall===w.id)oa+=o.w*Math.max(0,Math.min(o.h,wh-(o.sill||0)))}
@@ -1303,7 +1339,6 @@ async function exportPDF(){toast('Menyiapkan PDF…');
   doc.addPage();doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Ringkasan',m,m+6);doc.setFont('helvetica','normal');doc.setFontSize(10.5);let y=m+16;
   for(const line of sumText().split('\n')){const parts=doc.splitTextToSize(line||' ',PW-2*m);for(const p of parts){if(y>PH-m){doc.addPage();y=m+6}if(line.startsWith('==')){doc.setFont('helvetica','bold')}doc.text(p,m,y);doc.setFont('helvetica','normal');y+=5}}
   await download(fileName('.pdf'),doc.output('blob'))}
-
 /* ---------- desain saya ---------- */
 const when=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const nameInput=v=>`<label class="fld w"><span>Nama desain</span><input name="nama" type="text" value="${esc(v)}" maxlength="80"></label>`;
@@ -1338,7 +1373,6 @@ $('#lib').addEventListener('click',async e=>{const b=e.target.closest('[data-l]'
     if(id===P.id){const nx=LIST[0]&&loadProj(LIST[0].id);P=null;if(nx)switchTo(nx,false);else{P=blank();P.id=uid();resetHist();fit();refresh()}openLib()}else renderLib();toast('Desain dihapus');return}
 });
 $('#libopen').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const np=JSON.parse(await file.text());if(!np.floors||!np.floors.length)throw 0;const nd=normalize({...np,cur:0});nd.id=uid();switchTo(nd,true)}catch(err){toast('File proyek tidak bisa dibaca.')}};
-
 /* ---------- sinkron antar perangkat (GitHub Gist) ---------- */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const GH={tok:'',gist:'',login:'',busy:false,again:false,t:0,msg:''};
@@ -1387,7 +1421,6 @@ async function ghSync(manual){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghSync(false)});
 window.addEventListener('online',()=>ghSync(false));
-
 /* ---------- atur lantai ---------- */
 function openFlm(){renderFlm();$('#flm').hidden=false;$('#flm').scrollTop=0}
 function closeFlm(){$('#flm').hidden=true}
@@ -1402,7 +1435,6 @@ $('#flm').addEventListener('click',async e=>{const b=e.target.closest('[data-m]'
   if(a==='ren'){const f=P.floors[i];const r=await ask('Ganti nama lantai','Simpan',`<label class="fld w"><span>Nama lantai</span><input name="nama" type="text" value="${esc(f.name)}" maxlength="40"></label>`);if(!r||!r.nama)return;f.name=r.nama;commit();renderFlm();return}
   if(a==='del'){const f=P.floors[i],n=f.walls.length+f.rooms.length+f.items.length;if(!await ask(`Hapus ${f.name}${n?' beserta isinya ('+f.rooms.length+' ruangan, '+f.walls.length+' dinding, '+f.items.length+' perabot)':''}?${i===0?' Ini lantai dasar; lantai di atasnya akan turun menjadi lantai dasar.':''}`,'Hapus'))return;P.floors.splice(i,1);if(P.cur>=i)P.cur=Math.max(0,P.cur-1);const fx=fixGround(P);S.sel=null;commit();renderFlm();toastUndo(f.name+' dihapus.'+(fx?' Lantai berikutnya sekarang menjadi lantai dasar.':''));return}
 });
-
 /* ---------- mulai ---------- */
 {const cid=localStorage.getItem(LSC);if(cid)P=loadProj(cid)}
 if(!P&&LIST[0])P=loadProj(LIST[0].id);
