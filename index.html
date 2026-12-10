@@ -1024,7 +1024,11 @@ function build3(){
     if(real&&S.r3.time==='malam')for(const rm of f.rooms){if(['void','rumput','paving','rumputsintetis','koral'].includes(rm.floor))continue;if(f.items.some(it=>['tl','lampugantung'].includes(it.k)&&rin(it.x,it.y,rm)))continue;const [cx,cz]=rcent(rm);lamps.push({x:cx,z:cz,y:base+ceilAt(i,cx,cz,ev)-.35})}
     const b=bbox(f,false);if(b){bb=bb?{x:Math.min(bb.x,b.x),y:Math.min(bb.y,b.y),x2:Math.max(bb.x2,b.x+b.w),y2:Math.max(bb.y2,b.y+b.h)}:{x:b.x,y:b.y,x2:b.x+b.w,y2:b.y+b.h}}
     topY=Math.max(topY,base+f.h)}
-  if(real&&S.r3.time==='malam')lamps.slice(0,14).forEach(l=>{const pl=new THREE.PointLight(0xffd29a,1.1,6,2);pl.position.set(l.x,l.y,l.z);root.add(pl);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xfff2d0}));bulb.position.copy(pl.position);root.add(bulb)});
+  if(real&&S.r3.time==='malam'){const bg=new THREE.SphereGeometry(.07,10,8),bm=new THREE.MeshBasicMaterial({color:0xfff2d0});for(const l of lamps){const bulb=new THREE.Mesh(bg,bm);bulb.position.set(l.x,l.y,l.z);root.add(bulb)}
+    /* banyak lampu digabung jadi paling banyak 16 sumber cahaya (batas kemampuan HP), supaya SEMUA ruangan tetap terang */
+    const MAXL=16,cl=lamps.map(l=>({x:l.x,y:l.y,z:l.z,n:1,r:0}));while(cl.length>MAXL){let bi=0,bj=1,bd=1e9;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const d=(cl[i].x-cl[j].x)**2+((cl[i].y-cl[j].y)*3)**2+(cl[i].z-cl[j].z)**2;if(d<bd){bd=d;bi=i;bj=j}}
+      const A=cl[bi],B2=cl[bj],n=A.n+B2.n,m={x:(A.x*A.n+B2.x*B2.n)/n,y:(A.y*A.n+B2.y*B2.n)/n,z:(A.z*A.n+B2.z*B2.n)/n,n};m.r=Math.max(Math.hypot(A.x-m.x,A.z-m.z)+A.r,Math.hypot(B2.x-m.x,B2.z-m.z)+B2.r);cl.splice(bj,1);cl[bi]=m}
+    for(const c of cl){const pl=new THREE.PointLight(0xffd29a,Math.min(3,1.1*Math.sqrt(c.n)),7+c.r*1.6,2);pl.position.set(c.x,c.y,c.z);root.add(pl)}}
   const anyRoof=P.floors.some(f=>f.roofs&&f.roofs.length);if(S.r3.roof){for(const i of show){const f=P.floors[i];for(const rf of f.roofs)roof3D(rf,ev[i],root,M)}if(!anyRoof&&bb)roof(bb,topY,root,M)}
   const cx=bb?(bb.x+bb.x2)/2:5,cz=bb?(bb.y+bb.y2)/2:5,sz=bb?Math.max(bb.x2-bb.x,bb.y2-bb.y,8):10;
   if(real){const n=(P.north||0)*D2R,az=T.az*D2R,el=T.el*D2R,ex=Math.cos(n),ez=Math.sin(n),nx=Math.sin(n),nz=-Math.cos(n),dx=Math.sin(az)*ex+Math.cos(az)*nx,dz=Math.sin(az)*ez+Math.cos(az)*nz,D=sz*2.2;sun.position.set(cx+dx*Math.cos(el)*D,Math.sin(el)*D+topY,cz+dz*Math.cos(el)*D)}
