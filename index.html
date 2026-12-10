@@ -113,7 +113,7 @@ button{cursor:pointer}
     <canvas id="c3" hidden aria-label="Tampilan 3D"></canvas>
     <div class="hint" id="hint"><div class="hcol"><p id="hintp"></p><p id="floorpill" class="fpill"></p></div><button id="endchain" hidden>Selesai</button></div>
     <div class="r3bar" id="r3bar" hidden>
-      <button data-r="real">Realistis</button><label class="tsel"><span class="sr">Waktu</span><select id="r3time" aria-label="Waktu"><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="sore">Sore</option><option value="malam">Malam</option></select></label><button data-r="roof">Atap: sembunyi</button><button data-r="low">Dinding rendah</button><button data-r="floors" aria-haspopup="true">Lantai: semua ▾</button><button data-r="walk">Jalan di dalam rumah</button><button data-r="ghost">Tembus dinding</button><button data-r="reset">Atur ulang kamera</button><button data-r="hd">Foto HD</button><button data-r="glb">Ekspor 3D (.glb)</button>
+      <button data-r="real">Realistis</button><label class="tsel"><span class="sr">Waktu</span><select id="r3time" aria-label="Waktu"><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="sore">Sore</option><option value="malam">Malam</option></select></label><button data-r="roof">Atap: sembunyi</button><button data-r="low">Dinding rendah</button><button data-r="floors" aria-haspopup="true">Lantai: semua ▾</button><button data-r="walk">Jalan di dalam rumah</button><button data-r="ghost">Tembus dinding</button><button data-r="tp" hidden>Sudut pandang: belakang orang</button><label class="tsel" id="r3whol" hidden><span class="sr">Orang</span><select id="r3who" aria-label="Tinggi orang"><option value="1.7">Orang dewasa 170 cm</option><option value="1.6">Orang dewasa 160 cm</option><option value="1.8">Orang dewasa 180 cm</option><option value="1.2">Anak 120 cm</option></select></label><button data-r="reset">Atur ulang kamera</button><button data-r="hd">Foto HD</button><button data-r="glb">Ekspor 3D (.glb)</button>
       <div class="r3pop" id="r3fl" hidden></div>
       <span id="h3">Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom</span>
     </div>
@@ -301,7 +301,7 @@ const isPoint=it=>catOf(it.k).s==='point';
 const STAIRS=['tangga','tanggaL','tanggaU','tanggaputar','tanggamelayang'];
 
 /* ---------- state ---------- */
-const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,hid:new Set(),only:false},walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true,roofs:true},recent:[],clip:null,bg:null};
+const S={view:'2d',tool:'select',sel:null,place:'sofa3',scale:40,ox:0,oy:0,chain:null,poly:null,dimA:null,hover:null,hoverSnap:false,drag:null,down:null,showDim:true,step:.1,autoWalls:true,roomFloor:'keramik',roomMode:'rect',wallKind:'dinding',doorType:'pintu',winType:'jendela',q:'',cg:'',r3:{roof:false,low:false,hid:new Set(),only:false},tp:true,avH:1.7,walk:false,layers:{grid:true,items:true,points:true,dims:true,notes:true,lot:true,bg:true,roofs:true},recent:[],clip:null,bg:null};
 try{S.recent=JSON.parse(localStorage.getItem('rancang-rumah-recent'))||[]}catch(e){}
 S.roofType='pelana';S.roofColor='#a8492f';S.roofOver=.6;
 S.autoWalls=false;try{S.autoWalls=localStorage.getItem('rr-autowalls')==='1'}catch(e){}
@@ -949,7 +949,7 @@ $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if
 function vis3(i){const f=P.floors[i];if(!f)return false;if(S.r3.only)return i===P.cur;if(P.floors.every(g=>S.r3.hid.has(g.id)))return i===P.cur;return !S.r3.hid.has(f.id)}
 function flLabel(){if(S.r3.only)return 'Lantai: yang aktif saja';const n=P.floors.filter((f,i)=>vis3(i)).length;return n===P.floors.length?'Lantai: semua':`Lantai: ${n} dari ${P.floors.length}`}
 function renderR3fl(){const el=$('#r3fl');if(!el||el.hidden)return;const ev=elevs();el.innerHTML=`<b>Lantai yang terlihat di 3D</b>`+P.floors.map((f,i)=>`<label><input type="checkbox" data-fl="${i}" ${vis3(i)?'checked':''}> ${esc(f.name)} <small>(+${fm(ev[i])} m)</small></label>`).join('')+`<div class="pbtns"><button data-r="flall">Tampilkan semua</button><button data-r="flcur" class="${S.r3.only?'on':''}">Hanya lantai aktif</button></div><small>Lantai aktif dipilih di kiri bawah. Yang tidak dicentang disembunyikan, misalnya untuk melihat Lantai 1 tanpa mezanin di atasnya.</small>`}
-function syncR3(){const rb=document.querySelector('#r3bar [data-r=roof]');if(rb)rb.textContent=S.r3.roof?'Atap: tampil':'Atap: sembunyi';const fb=document.querySelector('#r3bar [data-r=floors]');if(fb){fb.textContent=flLabel()+' ▾';const all=!S.r3.only&&P.floors.every((f,i)=>vis3(i));fb.classList.toggle('on',all)}renderR3fl();const ts=$('#r3time');if(ts)ts.value=S.r3.time;document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
+function syncR3(){const tb=document.querySelector('#r3bar [data-r=tp]');if(tb){tb.textContent=S.tp?'Sudut pandang: belakang orang':'Sudut pandang: mata orang';tb.classList.toggle('on',S.tp)}const ws=$('#r3who');if(ws)ws.value=String(S.avH);const rb=document.querySelector('#r3bar [data-r=roof]');if(rb)rb.textContent=S.r3.roof?'Atap: tampil':'Atap: sembunyi';const fb=document.querySelector('#r3bar [data-r=floors]');if(fb){fb.textContent=flLabel()+' ▾';const all=!S.r3.only&&P.floors.every((f,i)=>vis3(i));fb.classList.toggle('on',all)}renderR3fl();const ts=$('#r3time');if(ts)ts.value=S.r3.time;document.querySelectorAll('#r3bar [data-r]').forEach(b=>{const r=b.dataset.r;if(r in S.r3)b.classList.toggle('on',S.r3[r]);if(r==='walk')b.classList.toggle('on',S.walk)})}
 function refresh(){$('#pname').value=P.name;renderFloors();floorPill();renderPanel();updUndo();req2();if(S.walk&&R3&&walkFloor!==P.cur){walkFloor=P.cur;walkToFloor()}if(S.view==='3d'){syncR3();dirty3=true;req3()}if(S.view==='sum')renderSum();if(!$('#flm').hidden)renderFlm();if(S.libOpen)renderLib()}
 /* ---------- 3D ---------- */
 let R3=null,dirty3=true,raf3=0,fitted=false;const orb={th:2.35,ph:.95,rad:30,tx:3,ty:2,tz:7};
@@ -963,7 +963,30 @@ function init3(){if(R3)return true;if(!window.THREE){const m=$('#msg3');m.hidden
 function resize3(){if(!R3)return;const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;R3.r.setSize(r.width,r.height,false);R3.cam.aspect=r.width/Math.max(1,r.height);R3.cam.updateProjectionMatrix();req3()}
 function show3(){if(!init3())return;resize3();dirty3=true;syncR3();req3()}
 const req3=()=>{if(!raf3)raf3=requestAnimationFrame(()=>{raf3=0;render3()})};
-function setCam(){const cam=R3.cam;if(S.walk){cam.position.set(WALK.x,WALK.y,WALK.z);cam.lookAt(WALK.x+Math.sin(WALK.yaw)*Math.cos(WALK.pitch),WALK.y+Math.sin(WALK.pitch),WALK.z+Math.cos(WALK.yaw)*Math.cos(WALK.pitch))}
+/* ---------- orang yang bisa digerakkan (mode jalan, sudut pandang orang ketiga) ---------- */
+let AVA=null;
+function makeAvatar(h){const k=h/1.7,g=new THREE.Group(),M2=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,transparent:true,opacity:1}),skin=M2('#c99a76'),shirt=M2(h<1.4?'#e0782f':'#2f6fb0'),pants=M2('#30343b'),shoe=M2('#1d1d1d'),hair=M2('#2b2118');
+  const mk=(geo,m,x,y,z,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;(par||g).add(o);return o};
+  const hip=.9*k,legs=[],arms=[];
+  for(const sx of [-1,1]){const lg=new THREE.Group();lg.position.set(sx*.095*k,hip,0);g.add(lg);mk(new THREE.CylinderGeometry(.075*k,.06*k,hip-.05*k,10),pants,0,-(hip-.05*k)/2,0,lg);mk(new THREE.BoxGeometry(.1*k,.07*k,.26*k),shoe,0,-hip+.035*k,.05*k,lg);legs.push(lg)}
+  mk(new THREE.BoxGeometry(.36*k,.2*k,.2*k),pants,0,hip+.02*k,0);
+  mk(new THREE.CylinderGeometry(.21*k,.17*k,.5*k,14),shirt,0,hip+.33*k,0).scale.z=.62;
+  for(const sx of [-1,1]){const am=new THREE.Group();am.position.set(sx*.235*k,hip+.55*k,0);g.add(am);mk(new THREE.CylinderGeometry(.05*k,.045*k,.6*k,8),shirt,0,-.3*k,0,am);mk(new THREE.SphereGeometry(.05*k,8,6),skin,0,-.62*k,0,am);arms.push(am)}
+  mk(new THREE.CylinderGeometry(.05*k,.055*k,.1*k,8),skin,0,hip+.62*k,0);
+  mk(new THREE.SphereGeometry(.11*k,16,12),skin,0,hip+.77*k,0).scale.set(1,1.12,1.05);
+  mk(new THREE.SphereGeometry(.115*k,16,12,0,Math.PI*2,0,Math.PI*.55),hair,0,hip+.79*k,-.01*k);
+  mk(new THREE.BoxGeometry(.06*k,.02*k,.02*k),M2('#222222'),0,hip+.79*k,.105*k);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(BODY-.015,BODY+.015,40),new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);
+  g.userData={legs,arms,phase:0,h,mats:[skin,shirt,pants,shoe,hair]};return g}
+function avatarSync(moved){if(!R3)return;const on=S.walk&&S.tp;if(on&&(!AVA||AVA.userData.h!==S.avH)){if(AVA)R3.sc.remove(AVA);AVA=makeAvatar(S.avH);R3.sc.add(AVA)}if(!AVA)return;AVA.visible=on;if(!on)return;
+  AVA.position.set(WALK.x,WALK.foot,WALK.z);AVA.rotation.y=WALK.yaw;const u=AVA.userData;if(moved>0)u.phase+=moved*(Math.PI*2/1.25)/(u.h/1.7);const sw=moved>0?1:0;u.amp=(u.amp||0)+((sw?1:0)-(u.amp||0))*.25;const a=Math.sin(u.phase)*.5*u.amp;u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=-a*.8;u.arms[1].rotation.x=a*.8}
+function walkFloorIdx(){const ev=elevs();let bi=0,b=-1;P.floors.forEach((f,i)=>{if(vis3(i)&&ev[i]<=WALK.foot+.2&&ev[i]>b){b=ev[i];bi=i}});return bi}
+function setCam(){const cam=R3.cam;avatarSync(0);if(S.walk&&S.tp){const fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw),tgt=new THREE.Vector3(WALK.x,WALK.foot+S.avH*.88,WALK.z),el=clamp(.32-WALK.pitch,.02,1.25);let D=2.7;
+    try{const B=blockers(),back=rayDist(WALK.x,WALK.z,-fx,-fz,B);D=Math.max(.45,Math.min(D,(back-.2)/Math.max(.2,Math.cos(el))))}catch(e){}
+    let cy=tgt.y+Math.sin(el)*D;const fi=walkFloorIdx(),top=elevs()[fi]+ceilAt(fi,WALK.x,WALK.z)-.12;if(cy>top&&top>tgt.y){cy=top}
+    cam.position.set(tgt.x-fx*Math.cos(el)*D,cy,tgt.z-fz*Math.cos(el)*D);cam.lookAt(tgt.x+fx*.6,tgt.y-.15,tgt.z+fz*.6);
+    const op=D<1.1?.35:1;for(const m of AVA.userData.mats){m.opacity=op;m.depthWrite=op===1}}
+  else if(S.walk){cam.position.set(WALK.x,WALK.y,WALK.z);cam.lookAt(WALK.x+Math.sin(WALK.yaw)*Math.cos(WALK.pitch),WALK.y+Math.sin(WALK.pitch),WALK.z+Math.cos(WALK.yaw)*Math.cos(WALK.pitch))}
   else{cam.position.set(orb.tx+orb.rad*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.rad*Math.cos(orb.ph),orb.tz+orb.rad*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz)}}
 function render3(){if(!R3||S.view!=='3d')return;if(dirty3){build3();dirty3=false}setCam();R3.r.render(R3.sc,R3.cam)}
 function snap3(){if(!R3)return null;if(dirty3){build3();dirty3=false}setCam();R3.r.render(R3.sc,R3.cam);try{return c3.toDataURL('image/jpeg',.9)}catch(e){return null}}
@@ -1237,8 +1260,8 @@ function groundAt(x,z,foot){const ev=elevs();let best=0,stairBase=null;
   for(let i=0;i<P.floors.length;i++){if(!vis3(i))continue;const f=P.floors[i],base=ev[i],top=base>.01?base:.05;if(top>foot+.45||top<=best)continue;if(stairBase&&top>stairBase[0]+.3&&top<=stairBase[1]+.3)continue;
     if(f.rooms.some(r=>r.floor!=='void'&&rin(x,z,r))&&!(base>.01&&stairHoles(i).some(hp=>inPoly(x,z,hp))))best=top}
   return best}
-function walkGround(dt=1){const g=groundAt(WALK.x,WALK.z,WALK.foot);WALK.foot+=(g-WALK.foot)*Math.min(1,dt*12);WALK.y=WALK.foot+EYE;walkInfo()}
-const EYE=1.55,BODY=.23;
+function walkGround(dt=1){const g=groundAt(WALK.x,WALK.z,WALK.foot);WALK.foot+=(g-WALK.foot)*Math.min(1,dt*12);WALK.y=WALK.foot+S.avH*.91;walkInfo()}
+const BODY=.23;
 function blockers(){const ev=elevs(),segs=[],boxes=[];P.floors.forEach((f,i)=>{if(!vis3(i))return;const base=ev[i];
     for(const w of f.walls){const H=wallH(w,f,i,ev);if(base>WALK.foot+1.2||base+H<WALK.foot+.4)continue;const Lw=len(w);if(Lw<.01)continue;
       const gaps=(w.kind||'dinding')==='railing'?railGaps(w,i).map(([a,b])=>[a*Lw-.05,b*Lw+.05]):f.openings.filter(o=>o.wall===w.id&&(OT[o.type]||{}).g==='d'&&(o.sill||0)<=WALK.foot-base+.3&&(o.sill||0)+o.h>=WALK.foot-base+1.75).map(o=>[o.t*Lw-o.w/2+.02,o.t*Lw+o.w/2-.02]).sort((a,b)=>a[0]-b[0]);
@@ -1252,18 +1275,18 @@ let infoT=0;
 function walkInfo(force){const h=$('#h3');if(!h||!S.walk)return;const now=performance.now();if(!force&&now-infoT<150)return;infoT=now;const ev=elevs();let fl=P.floors[0].name,best=-1;P.floors.forEach((f,i)=>{if(ev[i]<=WALK.foot+.2&&ev[i]>best){best=ev[i];fl=f.name}});
   let clear='';for(let i=0;i<P.floors.length;i++){if(ev[i]>WALK.foot+.3&&P.floors[i].rooms.some(r=>r.floor!=='void'&&rin(WALK.x,WALK.z,r))&&!stairHoles(i).some(hp=>inPoly(WALK.x,WALK.z,hp))){const c=ev[i]-.15-WALK.foot;if(!clear||c<+clear)clear=c.toFixed(2)}}
   const B=blockers(),fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw),dF=rayDist(WALK.x,WALK.z,fx,fz,B),dL=rayDist(WALK.x,WALK.z,fz,-fx,B),dR=rayDist(WALK.x,WALK.z,-fz,fx,B),wid=dL+dR,lab=wid<.8?'sempit':wid<1.2?'cukup untuk 1 orang':wid<1.8?'longgar, 2 orang bisa berpapasan':'lapang';
-  h.textContent=`${fl} · lantai ${fm(WALK.foot)} m`+(clear?` · plafon ${fm(+clear)} m di atas kepala${+clear<2.4?' (terlalu pendek!)':''}`:'')+` · ke depan ${dF>=30?'> 30':fm(dF)} m · kiri ${dL>=30?'–':fm(dL)} m · kanan ${dR>=30?'–':fm(dR)} m${dL<30&&dR<30?` → lebar ruang gerak ${fm(wid)} m (${lab})`:''}${S.ghost?' · mode tembus dinding':''}`}
+  h.textContent=`${fl} · lantai ${fm(WALK.foot)} m`+(S.tp?` · orang ${Math.round(S.avH*100)} cm`:'')+(clear?` · tinggi plafon ${fm(+clear)} m, sisa ${Math.round((+clear-S.avH)*100)} cm di atas kepala${+clear<2.4?' (terlalu pendek!)':''}`:'')+` · ke depan ${dF>=30?'> 30':fm(dF)} m · kiri ${dL>=30?'–':fm(dL)} m · kanan ${dR>=30?'–':fm(dR)} m${dL<30&&dR<30?` → lebar ruang gerak ${fm(wid)} m (${lab})`:''}${S.ghost?' · mode tembus dinding':''}`}
 function walkToFloor(){const ev=elevs(),f=F();WALK.foot=ev[P.cur]>.01?ev[P.cur]:.05;const rs=f.rooms.filter(r=>r.floor!=='void').sort((a,b)=>rarea(b)-rarea(a));
   if(P.cur===0||!rs.length){const b=R3.bb;WALK.x=b.cx;WALK.z=P.cur===0?b.z0-1.5:b.cz;if(P.cur===0)WALK.foot=0}else{const [cx,cz]=rcent(rs[0]);WALK.x=cx;WALK.z=cz}
   WALK.yaw=0;WALK.pitch=P.cur===0?-.05:0;walkGround(1);walkInfo(true)}
 function setWalk(on){if(!R3)return;S.walk=on;const cam=R3.cam;cam.fov=on?62:42;cam.near=on?.05:.1;cam.updateProjectionMatrix();
   if(on){if(dirty3){build3();dirty3=false}walkFloor=P.cur;walkToFloor()}
-  keys.clear();$('#walkpad').hidden=!on;if(on)walkInfo();else $('#h3').textContent='Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom';dirty3=true;syncR3();req3()}
+  keys.clear();$('#walkpad').hidden=!on;$('#r3bar [data-r=tp]').hidden=!on;$('#r3whol').hidden=!on||!S.tp;if(on)walkInfo();else $('#h3').textContent='Seret untuk memutar · Shift/klik kanan seret untuk menggeser · gulir atau cubit untuk zoom';dirty3=true;syncR3();req3()}
 function walkTick(t){walkRaf=0;const dt=Math.min(.05,(t-(walkT||t))/1000);walkT=t;const K=k=>keys.has(k);
   const f=(K('w')||K('arrowup')||K('pad-f')?1:0)-(K('s')||K('arrowdown')||K('pad-b')?1:0),r=(K('d')?1:0)-(K('a')?1:0),turn=(K('arrowleft')||K('pad-l')?1:0)-(K('arrowright')||K('pad-r')?1:0),sp=(K('shift')?3:1.4)*dt;
-  WALK.yaw+=turn*1.6*dt;const fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw),mx=(fx*f-fz*r)*sp,mz=(fz*f+fx*r)*sp;
+  WALK.yaw+=turn*1.6*dt;const ox=WALK.x,oz=WALK.z;const fx=Math.sin(WALK.yaw),fz=Math.cos(WALK.yaw),mx=(fx*f-fz*r)*sp,mz=(fz*f+fx*r)*sp;
   if(S.ghost){WALK.x+=mx;WALK.z+=mz}else if(mx||mz){const B=blockers(),was=blockedAt(WALK.x,WALK.z,B);if(was||!blockedAt(WALK.x+mx,WALK.z+mz,B)){WALK.x+=mx;WALK.z+=mz}else if(!blockedAt(WALK.x+mx,WALK.z,B))WALK.x+=mx;else if(!blockedAt(WALK.x,WALK.z+mz,B))WALK.z+=mz}
-  walkGround(dt);req3();
+  walkGround(dt);avatarSync(Math.hypot(WALK.x-ox,WALK.z-oz));req3();
   if(keys.size)walkRaf=requestAnimationFrame(walkTick);else{walkT=0;walkInfo(true)}}
 const wp=$('#walkpad');
 wp.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-w]');if(!b)return;e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.w);if(!walkRaf)walkRaf=requestAnimationFrame(walkTick)});
@@ -1276,12 +1299,14 @@ $('#r3bar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if
   if(r==='floors'){const el=$('#r3fl');el.hidden=!el.hidden;renderR3fl();return}
   if(r==='flall'){S.r3.only=false;S.r3.hid.clear();syncR3();dirty3=true;req3();return}
   if(r==='flcur'){S.r3.only=!S.r3.only;if(!S.r3.only)S.r3.hid.clear();syncR3();dirty3=true;req3();return}
+  if(r==='tp'){S.tp=!S.tp;if(!S.tp)WALK.pitch=0;$('#r3whol').hidden=!S.tp;syncR3();walkInfo(true);req3();return}
   if(r==='hd'){photoHD();return}
   if(r==='glb'){exportGLB();return}
   S.r3[r]=!S.r3[r];saveR3();syncR3();dirty3=true;req3()});
 $('#r3time').addEventListener('change',e=>{S.r3.time=e.target.value;if(!S.r3.real){S.r3.real=true;syncR3()}saveR3();dirty3=true;req3()});
 $('#r3bar').addEventListener('change',e=>{const c=e.target.closest('[data-fl]');if(!c)return;const i=+c.dataset.fl,f=P.floors[i];if(!f)return;if(S.r3.only){S.r3.only=false;S.r3.hid=new Set(P.floors.filter((g,j)=>j!==P.cur).map(g=>g.id))}if(c.checked)S.r3.hid.delete(f.id);else{S.r3.hid.add(f.id);if(P.floors.every(g=>S.r3.hid.has(g.id))){S.r3.hid.delete(f.id);c.checked=true;toast('Minimal satu lantai harus terlihat.');return}}syncR3();dirty3=true;req3()});
 document.addEventListener('pointerdown',e=>{const el=$('#r3fl');if(el&&!el.hidden&&!e.target.closest('#r3fl')&&!e.target.closest('[data-r=floors]'))el.hidden=true});
+$('#r3who').addEventListener('change',e=>{S.avH=+e.target.value||1.7;walkGround(1);walkInfo(true);req3()});
 function saveR3(){try{localStorage.setItem('rr-r3',JSON.stringify({real:S.r3.real,time:S.r3.time}))}catch(e){}}
 function photoHD(){if(!R3)return;if(dirty3){build3();dirty3=false}const r=R3.r,pr=r.getPixelRatio(),rc=stage.getBoundingClientRect(),k=clamp(2800/Math.max(rc.width,1),1,3);toast('Menyiapkan foto HD…');r.setPixelRatio(k);r.setSize(rc.width,rc.height,false);setCam();r.render(R3.sc,R3.cam);c3.toBlob(bl=>{r.setPixelRatio(pr);r.setSize(rc.width,rc.height,false);req3();if(bl)download(fileName(' - foto 3D '+(TIMES[S.r3.time]||TIMES.siang).n.toLowerCase()+'.png'),bl)},'image/png')}
 async function exportGLB(){if(!R3)return;toast('Menyiapkan model 3D…');try{await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js',()=>THREE.GLTFExporter)}catch(e){toast('Pengekspor 3D tidak bisa dimuat. Periksa internet.');return}
